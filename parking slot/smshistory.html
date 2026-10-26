@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ParkEase - SMS History</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="premium.css">
 
     <style>
         .sms-page {
@@ -50,15 +51,17 @@
             text-align: center;
         }
     </style>
+<link rel="stylesheet" href="luxury-black-gold.css">
+<link rel="stylesheet" href="theme-toggle.css">
 </head>
 
 <body>
     <main class="sms-page">
-        <h1>📱 SMS History</h1>
+        <h1><i data-lucide="smartphone"></i> SMS History</h1>
         <p>View your ParkEase booking notifications.</p>
 
-        <button class="sms-btn" onclick="location.href='dashboard.html'">
-            Back to Dashboard
+        <button class="sms-btn" onclick="location.href='places.html'">
+            Choose Location
         </button>
 
         <button class="sms-btn" onclick="clearHistory()">
@@ -75,7 +78,7 @@ async function loadSMS(){
  const list=document.getElementById("smsList");list.replaceChildren();
  try {const data=await apiRequest("/api/sms");if(!data.messages.length){list.innerHTML='<div class="sms-empty">No SMS notifications yet.</div>';return;}
  data.messages.forEach(sms=>{const card=document.createElement("div");card.className="sms-card";
- const title=document.createElement("h3");title.textContent="✅ "+sms.type;
+ const title=document.createElement("h3");title.textContent=sms.type;
  const phone=document.createElement("p");phone.textContent="Mobile: "+sms.phone;
  const msg=document.createElement("p");msg.textContent=sms.message;
  const date=document.createElement("div");date.className="sms-date";date.textContent="Date: "+new Date(sms.created_at).toLocaleString();
@@ -86,5 +89,8 @@ async function clearHistory(){if(confirm("Delete all SMS history?")){try{await a
 loadSMS();
 
 </script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>document.addEventListener("DOMContentLoaded", function(){ if(window.lucide) lucide.createIcons(); });</script>
+<script src="theme-toggle.js"></script>
 </body>
 </html>

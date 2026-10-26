@@ -25,7 +25,8 @@
 - Login/logout using a server session cookie
 - Profile update
 - SQLite database (`parkease.db`) created automatically
-- 100 slot names (A1-A100) and overlapping-time booking prevention on the server
+- 11 Chennai locations, each with 70 car slots and 80 bike slots
+- Overlapping-time booking prevention per location and slot on the server
 - My bookings, cancellation, completed booking history
 - Demo notification records stored in the database under SMS History
 
@@ -42,3 +43,11 @@
 - Demo password: ParkEase@123
 - Admin dashboard shows slot totals, users, bookings, and booking statuses.
 - These demo credentials are for local college testing only. Before deployment, set PARKEASE_ADMIN_USERNAME and PARKEASE_ADMIN_PASSWORD environment variables to private values.
+
+
+## Booking Reports (Step 3)
+- In the Admin Dashboard, click “Booking CSV” to download all booking records.
+- Click “Users CSV” to download registered users and booking counts.
+- CSV files can be opened with Excel or Google Sheets. Export endpoints require admin login.
+- Reports contain personal information (such as names, phone numbers and addresses); keep downloaded files private.
+- Existing bookings are retained when the database is upgraded. Their historical location is left blank if it was not stored before this update.

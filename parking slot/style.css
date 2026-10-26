@@ -16,7 +16,7 @@ body {
     min-height: 100vh;
     overflow-x: hidden;
     font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #080b18, #11152b, #17132e);
+    background: linear-gradient(135deg, #0b0b0d, #11152b, #17132e);
     color: #f5f6ff;
 }
 
@@ -25,7 +25,7 @@ img {
 }
 
 a {
-    color: #a78bfa;
+    color: #f0d77a;
     text-decoration: none;
     transition: 0.25s ease;
 }
@@ -45,7 +45,7 @@ h1, h2, h3 {
 }
 
 h1 {
-    color: #a78bfa;
+    color: #f0d77a;
     margin-bottom: 12px;
     font-size: 32px;
 }
@@ -55,7 +55,7 @@ h2 {
 }
 
 h3 {
-    color: #c4b5fd;
+    color: #f5e7ad;
 }
 
 /* ==============================
@@ -107,7 +107,7 @@ textarea::placeholder {
 input:focus,
 select:focus,
 textarea:focus {
-    border-color: #a78bfa;
+    border-color: #f0d77a;
     box-shadow: 0 0 12px rgba(167, 139, 250, 0.2);
 }
 
@@ -125,7 +125,7 @@ button {
     padding: 13px 24px;
     border: none;
     border-radius: 10px;
-    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    background: linear-gradient(135deg, #d4af37, #a98220);
     color: #fff;
     font-size: 15px;
     font-weight: bold;
@@ -134,7 +134,7 @@ button {
 }
 
 button:hover {
-    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    background: linear-gradient(135deg, #d4af37, #6366f1);
     transform: translateY(-2px);
     box-shadow: 0 6px 18px rgba(124, 58, 237, 0.3);
 }
@@ -213,7 +213,7 @@ button:hover {
     height: 38px;
     flex-shrink: 0;
     border-radius: 10px;
-    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    background: linear-gradient(135deg, #d4af37, #a98220);
     color: #fff;
 }
 
@@ -231,7 +231,7 @@ button:hover {
 }
 
 .navbar nav a:hover {
-    color: #a78bfa;
+    color: #f0d77a;
 }
 
 .navbar nav .nav-login {
@@ -265,7 +265,7 @@ button:hover {
 .eyebrow {
     display: inline-block;
     margin-bottom: 18px;
-    color: #a78bfa;
+    color: #f0d77a;
     font-size: 12px;
     font-weight: bold;
     letter-spacing: 2px;
@@ -280,7 +280,7 @@ button:hover {
 }
 
 .hero h1 span {
-    color: #a78bfa;
+    color: #f0d77a;
 }
 
 .hero-content > p {
@@ -311,7 +311,7 @@ button:hover {
 }
 
 .primary-btn {
-    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    background: linear-gradient(135deg, #d4af37, #a98220);
     color: #fff;
 }
 
@@ -362,7 +362,7 @@ button:hover {
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    color: #c4b5fd;
+    color: #f5e7ad;
     font-size: 11px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -472,7 +472,7 @@ button:hover {
 
 .feature-card:hover {
     transform: translateY(-5px);
-    border-color: #8b5cf6;
+    border-color: #d4af37;
 }
 
 .feature-icon {
@@ -576,7 +576,7 @@ td {
 
 th {
     background: #292449;
-    color: #c4b5fd;
+    color: #f5e7ad;
 }
 
 td {

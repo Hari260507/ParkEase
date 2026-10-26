@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,369 +5,137 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Booking Confirmation - ParkEase</title>
     <link rel="stylesheet" href="style.css">
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
-    <style>
-        body {
-            background: #09090b;
-            color: #f8fafc;
-            font-family: Arial, sans-serif;
-            padding: 30px 16px;
-        }
-
-        .ticket {
-            max-width: 1100px;
-            margin: 0 auto;
-            background: #111827;
-            border: 1px solid #eab308;
-            border-radius: 30px;
-            overflow: hidden;
-            box-shadow: 0 20px 60px #0008;
-        }
-
-        .ticket-header {
-            background: linear-gradient(120deg, #806016, #d4af37);
-            text-align: center;
-            padding: 40px 20px;
-        }
-
-        .ticket-header h1 {
-            margin: 0 0 15px;
-            font-size: clamp(26px, 4vw, 40px);
-            color: white;
-        }
-
-        .ticket-header p {
-            margin: 0;
-            font-size: 19px;
-            color: white;
-        }
-
-        .ticket-content {
-            padding: 38px;
-            display: grid;
-            grid-template-columns: 1fr 1fr 250px;
-            gap: 28px;
-        }
-
-        .detail {
-            margin-bottom: 32px;
-            overflow-wrap: anywhere;
-        }
-
-        .detail-label {
-            color: #facc15;
-            font-size: 14px;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
-        }
-
-        .detail-value {
-            font-size: 18px;
-            font-weight: bold;
-            overflow-wrap: anywhere;
-        }
-
-        .qr-box {
-            align-self: center;
-            background: white;
-            color: #1e293b;
-            padding: 18px;
-            border-radius: 22px;
-            text-align: center;
-        }
-
-        #qrcode {
-            display: flex;
-            justify-content: center;
-            min-height: 180px;
-            align-items: center;
-        }
-
-        #qrcode img, #qrcode canvas {
-            max-width: 100%;
-            height: auto;
-        }
-
-        .qr-box p {
-            margin: 15px 0 0;
-            font-size: 14px;
-        }
-
-        .ticket-footer {
-            border-top: 1px dashed #d4af37;
-            padding: 24px;
-            text-align: center;
-            color: #cbd5e1;
-            line-height: 1.6;
-        }
-
-        .actions {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 14px;
-            margin: 30px auto;
-        }
-
-        .actions button {
-            padding: 14px 24px;
-            border: 1px solid #475569;
-            border-radius: 14px;
-            background: #1e293b;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .actions button:first-child {
-            background: #d4af37;
-            color: #111827;
-        }
-
-        #errorMessage {
-            text-align: center;
-            color: #fca5a5;
-            padding: 20px;
-        }
-
-        @media (max-width: 800px) {
-            .ticket-content {
-                grid-template-columns: 1fr 1fr;
-                padding: 24px;
-                gap: 15px;
-            }
-
-            .qr-box {
-                grid-column: 1 / -1;
-                justify-self: center;
-                width: min(250px, 100%);
-                box-sizing: border-box;
-            }
-        }
-
-        @media (max-width: 480px) {
-            body {
-                padding: 14px 8px;
-            }
-
-            .ticket {
-                border-radius: 20px;
-            }
-
-            .ticket-content {
-                grid-template-columns: 1fr;
-                padding: 22px;
-            }
-
-            .detail {
-                margin-bottom: 20px;
-            }
-
-            .qr-box {
-                grid-column: auto;
-            }
-        }
-
-        @media print {
-            body {
-                background: white;
-                color: black;
-                padding: 0;
-            }
-
-            .ticket {
-                box-shadow: none;
-                print-color-adjust: exact;
-                -webkit-print-color-adjust: exact;
-            }
-
-            .actions, #demoSMSBox {
-                display: none !important;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="premium.css">
+<link rel="stylesheet" href="luxury-black-gold.css">
+<link rel="stylesheet" href="theme-toggle.css">
 </head>
-
 <body>
-    <main>
-        <section class="ticket">
-            <header class="ticket-header">
+    <style>
+        .ticket-wrap{max-width:720px;margin:35px auto;padding:20px}
+        .ticket{background:#fff;color:#172033;border-radius:20px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,.12);border:1px solid #e5e7eb}
+        .ticket-head{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;padding:25px;text-align:center}
+        .ticket-head h1{margin:0 0 8px;font-size:27px}.ticket-head p{margin:0}
+        .ticket-body{display:grid;grid-template-columns:1fr 180px;gap:20px;padding:25px;align-items:center}
+        .ticket-details{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px}
+        .detail small{display:block;color:#64748b;font-size:12px;margin-bottom:5px}.detail strong{font-size:16px;overflow-wrap:anywhere}
+        .qr-area{text-align:center}.qr-area #qrcode{display:flex;justify-content:center;min-height:150px;align-items:center}.qr-area #qrcode img,.qr-area #qrcode canvas{max-width:150px;height:auto!important}
+        .qr-area small{color:#64748b;display:block;margin-top:8px}
+        .ticket-foot{border-top:1px dashed #cbd5e1;padding:16px 25px;color:#64748b;font-size:13px;text-align:center}
+        .ticket-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}.ticket-actions button{padding:12px 18px;border:0;border-radius:10px;cursor:pointer;font-weight:600}
+        .primary-ticket{background:#0f766e;color:white}.secondary-ticket{background:#e2e8f0;color:#0f172a}
+        @media(max-width:560px){.ticket-body{grid-template-columns:1fr}.ticket-details{order:2}.qr-area{order:1}.ticket-head h1{font-size:23px}}
+        /* Confirmation ticket: keep readable regardless of global theme styles */
+        .ticket-wrap{width:min(100% - 24px,900px)!important;max-width:900px!important;margin:36px auto!important;padding:12px!important}
+        #parkingTicket.ticket{background:#111827!important;color:#f8fafc!important;border:1px solid #d4af37!important;border-radius:22px!important;box-shadow:0 22px 60px rgba(0,0,0,.35)!important}
+        #parkingTicket .ticket-head{background:linear-gradient(135deg,#6f5211,#d4af37)!important;color:#fff!important;padding:28px 24px!important}
+        #parkingTicket .ticket-head h1,#parkingTicket .ticket-head p{color:#fff!important}
+        #parkingTicket .ticket-body{grid-template-columns:minmax(0,1fr) 220px!important;gap:28px!important;padding:28px!important}
+        #parkingTicket .detail small{color:#d4af37!important;font-size:11px!important;letter-spacing:.08em!important}
+        #parkingTicket .detail strong{display:block;color:#f8fafc!important;font-size:15px!important;line-height:1.5!important}
+        #parkingTicket .ticket-foot{background:#0b1220!important;color:#cbd5e1!important;border-top:1px dashed #d4af37!important}
+        #parkingTicket .qr-area{background:#fff!important;color:#111827!important;border-radius:16px!important;padding:16px 10px!important;border:1px solid #e5e7eb!important}
+        #parkingTicket .qr-area small{color:#334155!important;font-weight:600!important}
+        #parkingTicket #qrcode{display:grid!important;place-items:center!important;background:#fff!important;width:180px!important;height:180px!important;min-height:180px!important;margin:0 auto!important}
+        #parkingTicket #qrcode img{display:none!important}
+        #parkingTicket #qrcode canvas{display:block!important;width:180px!important;height:180px!important;max-width:100%!important;image-rendering:pixelated!important}
+        .ticket-actions button{font-size:14px!important;transition:transform .2s ease,opacity .2s ease}
+        .ticket-actions button:hover{transform:translateY(-2px);opacity:.92}
+        .primary-ticket{background:linear-gradient(135deg,#d4af37,#f3d879)!important;color:#171717!important}
+        .secondary-ticket{background:#1f2937!important;color:#f8fafc!important;border:1px solid #475569!important}
+        @media(max-width:600px){#parkingTicket .ticket-body{grid-template-columns:1fr!important;padding:20px!important}#parkingTicket .qr-area{grid-row:1}.ticket-details{grid-template-columns:1fr 1fr!important;gap:16px 10px!important}}
+        @media(max-width:380px){#parkingTicket .ticket-details{grid-template-columns:1fr!important}}
+        @media print{body{background:white!important}.ticket-wrap{margin:0 auto!important;padding:0!important}#parkingTicket.ticket{background:#fff!important;color:#111827!important;box-shadow:none!important;border:1px solid #999!important}#parkingTicket .ticket-head{background:#d4af37!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}#parkingTicket .detail strong{color:#111827!important}#parkingTicket .detail small{color:#6b4f00!important}#parkingTicket .ticket-foot{background:#fff!important;color:#475569!important}.ticket-actions,#demoSMSBox{display:none!important}}
+    </style>
+    <main class="ticket-wrap">
+        <section class="ticket" id="parkingTicket">
+            <header class="ticket-head">
                 <h1>✓ Booking Confirmed!</h1>
                 <p>Your ParkEase parking ticket is ready</p>
             </header>
-
-            <div id="errorMessage" role="alert" hidden></div>
-
-            <section class="ticket-content" id="ticketContent">
-                <div>
-                    <div class="detail">
-                        <div class="detail-label">BOOKING ID</div>
-                        <div class="detail-value" id="ticketId">Loading...</div>
-                    </div>
-                    <div class="detail">
-                        <div class="detail-label">VEHICLE NUMBER</div>
-                        <div class="detail-value" id="vehicle">—</div>
-                    </div>
-                    <div class="detail">
-                        <div class="detail-label">START TIME</div>
-                        <div class="detail-value" id="startTime">—</div>
-                    </div>
-                    <div class="detail">
-                        <div class="detail-label">STATUS</div>
-                        <div class="detail-value" id="status">—</div>
-                    </div>
-                    <div class="detail">
-                        <div class="detail-label">PLACE & LOCATION</div>
-                        <div class="detail-value" id="place">—</div>
-                    </div>
+            <div class="ticket-body">
+                <div class="ticket-details">
+                    <div class="detail"><small>BOOKING ID</small><strong id="ticketId">Loading...</strong></div>
+                    <div class="detail"><small>PARKING SLOT</small><strong id="ticketSlot">—</strong></div>
+                    <div class="detail"><small>VEHICLE NUMBER</small><strong id="ticketVehicle">—</strong></div>
+                    <div class="detail"><small>DATE</small><strong id="ticketDate">—</strong></div>
+                    <div class="detail"><small>START TIME</small><strong id="ticketTime">—</strong></div>
+                    <div class="detail"><small>DURATION</small><strong id="ticketDuration">—</strong></div>
+                    <div class="detail"><small>STATUS</small><strong id="ticketStatus">—</strong></div>
+                    <div class="detail"><small>PLACE TYPE</small><strong id="ticketPlaceType">—</strong></div>
+                    <div class="detail"><small>PLACE & LOCATION</small><strong id="ticketPlace">—</strong></div>
+                    <div class="detail"><small>ESTIMATED COST</small><strong id="ticketCost">—</strong></div>
                 </div>
-
-                <div>
-                    <div class="detail">
-                        <div class="detail-label">PARKING SLOT</div>
-                        <div class="detail-value" id="slot">—</div>
-                    </div>
-                    <div class="detail">
-                        <div class="detail-label">DATE</div>
-                        <div class="detail-value" id="date">—</div>
-                    </div>
-                    <div class="detail">
-                        <div class="detail-label">DURATION</div>
-                        <div class="detail-value" id="duration">—</div>
-                    </div>
-                    <div class="detail">
-                        <div class="detail-label">PLACE TYPE</div>
-                        <div class="detail-value" id="placeType">—</div>
-                    </div>
-                    <div class="detail">
-                        <div class="detail-label">ESTIMATED COST</div>
-                        <div class="detail-value" id="cost">—</div>
-                    </div>
+                <div class="qr-area">
+                    <div id="qrcode" aria-label="QR code for this parking ticket"></div>
+                    <small>Scan to view ticket details</small>
                 </div>
-
-                <div class="qr-box">
-                    <div id="qrcode">
-                        <span style="color:#64748b">Generating QR...</span>
-                    </div>
-                    <p>Scan to view ticket details</p>
-                </div>
-            </section>
-
-            <footer class="ticket-footer">
-                Please keep this ticket for your reference.
-                QR code contains booking details for this demo.
-            </footer>
+            </div>
+            <footer class="ticket-foot">Please keep this ticket for your reference. QR code contains booking details for this demo.</footer>
         </section>
-
-        <div class="actions">
-            <button onclick="window.print()">Print / Save Ticket</button>
-            <button onclick="location.href='mybooking.html'">My Bookings</button>
-            <button onclick="location.href='dashboard.html'">Dashboard</button>
+        <div class="ticket-actions">
+            <button class="primary-ticket" onclick="window.print()">Print / Save Ticket</button>
+            <button class="secondary-ticket" onclick="location.href='mybooking.html'">My Bookings</button>
+            <button class="secondary-ticket" id="ticketDashboard" onclick="location.href='places.html'">Dashboard</button>
         </div>
     </main>
-
-    <div id="demoSMSBox"
-         style="display:none;position:fixed;right:20px;bottom:20px;width:320px;max-width:calc(100% - 40px);box-sizing:border-box;padding:20px;background:#111827;color:white;border:1px solid #22c55e;border-radius:14px;box-shadow:0 8px 30px #0008;z-index:9999;">
-        <h3 style="color:#86efac">📱 Demo SMS Notification</h3>
-        <p id="demoSMSMessage" style="font-size:14px;line-height:1.7;white-space:pre-line"></p>
-        <small style="color:#facc15">Demo only — no real SMS sent.</small>
-        <br><br>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'"></script>
+    <div id="demoSMSBox" style="display:none;position:fixed;right:20px;bottom:20px;width:320px;max-width:calc(100% - 40px);padding:20px;background:#111827;color:white;border:1px solid #22c55e;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:9999;font-family:Arial,sans-serif;">
+        <h3 style="margin-top:0;color:#86efac;"><i data-lucide="smartphone"></i> Demo SMS Notification</h3>
+        <p id="demoSMSMessage" style="font-size:14px;line-height:1.7;white-space:pre-line;"></p>
+        <small style="color:#facc15;">Demo only — no real SMS sent.</small><br><br>
         <button onclick="document.getElementById('demoSMSBox').style.display='none'">Close</button>
     </div>
-
     <script src="api.js"></script>
-
     <script>
-    (async function () {
-        const showError = (message) => {
-            const el = document.getElementById("errorMessage");
-            el.textContent = message;
-            el.hidden = false;
-        };
-
-        const put = (id, value) => {
-            document.getElementById(id).textContent =
-                value === null || value === undefined || value === ""
-                    ? "—" : String(value);
-        };
-
+    (async function(){
         try {
-            const params = new URLSearchParams(location.search);
-            const rawId = params.get("id") || sessionStorage.getItem("latestBookingId");
-
-            if (!rawId) {
-                showError("Booking ID missing. Open My Bookings and select your booking.");
-                document.getElementById("ticketId").textContent = "Not found";
-                return;
-            }
-
             const data = await apiRequest("/api/bookings");
-            const bookings = Array.isArray(data)
-                ? data
-                : (data.bookings || []);
-
-            const booking = bookings.find(
-                item => String(item.id) === String(rawId)
-            );
-
-            if (!booking) {
-                showError("Booking not found in your account. Please check My Bookings.");
-                document.getElementById("ticketId").textContent = rawId;
+            const id = Number(new URLSearchParams(location.search).get("id") || sessionStorage.getItem("latestBookingId"));
+            const b = data.bookings.find(x => x.id === id);
+            if (!b) {
+                document.getElementById("ticketId").textContent = "Booking not found";
                 return;
             }
-
-            put("ticketId", booking.id);
-            put("vehicle", booking.vehicle || booking.vehicle_number);
-            put("startTime", booking.time || booking.start_time);
-            put("status", booking.status);
-            put("place", booking.location || booking.place || booking.mall_name);
-            put("slot", booking.slot);
-            put("date", booking.date);
-            put("duration", booking.duration || booking.duration_hours);
-            put("placeType", booking.place_type || booking.type);
-            put("cost", booking.cost ?? booking.estimated_cost);
-
-            const qrData = JSON.stringify({
-                bookingId: booking.id,
-                slot: booking.slot,
-                vehicle: booking.vehicle || booking.vehicle_number,
-                date: booking.date,
-                time: booking.time || booking.start_time,
-                status: booking.status
-            });
-
-            const qr = document.getElementById("qrcode");
-            qr.innerHTML = "";
-
-            if (typeof QRCode !== "undefined") {
-                new QRCode(qr, {
-                    text: qrData,
-                    width: 180,
-                    height: 180,
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-            } else {
-                qr.textContent = "QR library unavailable";
+            document.getElementById("ticketId").textContent = "#PE" + String(b.id).padStart(5, "0");
+            if (b.place_id) {
+                document.getElementById("ticketDashboard").onclick =
+                    () => location.href = "dashboard.html?place=" + encodeURIComponent(b.place_id);
             }
-
+            document.getElementById("ticketSlot").textContent = b.slot;
+            document.getElementById("ticketVehicle").textContent = b.vehicle;
+            document.getElementById("ticketDate").textContent = b.date;
+            document.getElementById("ticketTime").textContent = b.time;
+            document.getElementById("ticketDuration").textContent = b.duration + " minutes";
+            document.getElementById("ticketStatus").textContent = b.status;
+            const isBike=String(b.slot||"").startsWith("B"); const isCinema=b.place_type==="Cinema"; const rate=isCinema?(isBike?10:20):(isBike?20:50); const hours=Math.ceil(Number(b.duration||0)/60); const cost=isCinema?rate:hours*rate;
+            const placeName=b.place_name||"Location unavailable";
+            const placeAddress=b.place_address||"";
+            document.getElementById("ticketPlaceType").textContent=isCinema?"Cinema Hall":"Shopping Mall";
+            document.getElementById("ticketPlace").textContent=placeName+(placeAddress?" — "+placeAddress:"");
+            document.getElementById("ticketCost").textContent=isCinema?("₹"+cost+" estimated (per movie show)"):("₹"+cost+" estimated ("+hours+" hr × ₹"+rate+")");
+            const qrDetails = `ParkEase Ticket\nID: PE${String(b.id).padStart(5, "0")}\nSlot: ${b.slot}\nVehicle: ${b.vehicle}\nDate: ${b.date}\nTime: ${b.time}\nDuration: ${b.duration}m\nStatus: ${b.status}\nPlace: ${placeName}`;
+            const qrElement = document.getElementById("qrcode");
+            if (window.QRCode) {
+                try {
+                    new QRCode(qrElement, {text: qrDetails, width:180, height:180, correctLevel: QRCode.CorrectLevel.M});
+                } catch (error) {
+                    console.error("Unable to generate booking QR code.", error);
+                    qrElement.textContent = "QR code could not be generated.";
+                }
+            } else {
+                qrElement.textContent = "QR library unavailable. Refresh to try again.";
+            }
             document.getElementById("demoSMSMessage").textContent =
-                `ParkEase: Your parking booking is confirmed!\n` +
-                `Booking ID: ${booking.id}\n` +
-                `Slot: ${booking.slot}\n` +
-                `Vehicle: ${booking.vehicle || booking.vehicle_number || "—"}\n` +
-                `Date: ${booking.date || "—"}\n` +
-                `Time: ${booking.time || booking.start_time || "—"}`;
-
+                `To: ${b.phone}\n\nParkEase: Your parking booking is confirmed!\nSlot: ${b.slot}\nVehicle: ${b.vehicle}\nDate: ${b.date}\nTime: ${b.time}`;
             document.getElementById("demoSMSBox").style.display = "block";
-
-        } catch (error) {
-            console.error("Booking confirmation error:", error);
-            showError("Unable to load booking details. Please login and check My Bookings.");
+        } catch (e) {
+            alert("Please login first.");
+            location.href = "login.html";
         }
     })();
     </script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>document.addEventListener("DOMContentLoaded", function(){ if(window.lucide) lucide.createIcons(); });</script>
+<script src="theme-toggle.js"></script>
 </body>
 </html>

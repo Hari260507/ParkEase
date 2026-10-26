@@ -25,13 +25,16 @@
 - Login/logout using a server session cookie
 - Profile update
 - SQLite database (`parkease.db`) created automatically
-- 100 slot names (A1-A100) and overlapping-time booking prevention on the server
+- 11 Chennai locations, each with 70 car slots and 80 bike slots
+- Overlapping-time booking prevention per location and slot on the server
 - My bookings, cancellation, completed booking history
 - Demo notification records stored in the database under SMS History
 
 ## Important
 - The SMS feature is a **demo notification record**; it does not send a real SMS. Real SMS requires an SMS provider and credentials.
-- This is a college project/demo setup. Before public deployment, set a strong `PARKEASE_SECRET_KEY`, use HTTPS, configure production hosting, and add appropriate security protections.
+- This is a college project/demo setup. Local development uses demo admin credentials and a development-only session key.
+- Before starting with `PARKEASE_ENV=production`, set `PARKEASE_SECRET_KEY` to a random value of at least 32 characters, `PARKEASE_ADMIN_USERNAME` to a private username, and `PARKEASE_ADMIN_PASSWORD` to a private password of at least 12 characters. The app refuses to start in production with missing or demo credentials, disables Flask debug mode, and marks session cookies secure.
+- Production deployments must use HTTPS and a production WSGI server; do not expose Flask's development server to the public internet.
 - The old localStorage-based accounts/bookings are not automatically imported. Create a new account through the backend signup page.
 - The database file is created next to `app.py` the first time you start the server.
 
@@ -49,3 +52,4 @@
 - Click “Users CSV” to download registered users and booking counts.
 - CSV files can be opened with Excel or Google Sheets. Export endpoints require admin login.
 - Reports contain personal information (such as names, phone numbers and addresses); keep downloaded files private.
+- Existing bookings are retained when the database is upgraded. Their historical location is left blank if it was not stored before this update.

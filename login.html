@@ -81,7 +81,7 @@
 async function login(){
  const phone=document.getElementById("phone").value.trim(), password=document.getElementById("password").value;
  if(!/^[6-9][0-9]{9}$/.test(phone)){alert("Enter a valid 10-digit mobile number.");return;}
- try { await apiRequest("/api/login",{method:"POST",body:JSON.stringify({phone,password})}); alert("Login successful!"); location.href="dashboard.html"; }
+ try { await apiRequest("/api/login",{method:"POST",body:JSON.stringify({phone,password})}); alert("Login successful!"); location.href="places.html"; }
  catch(e){alert(e.message);}
 }
 function signup(){location.href="signup.html";}

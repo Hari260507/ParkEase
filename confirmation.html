@@ -29,14 +29,15 @@
         #parkingTicket.ticket{background:#111827!important;color:#f8fafc!important;border:1px solid #d4af37!important;border-radius:22px!important;box-shadow:0 22px 60px rgba(0,0,0,.35)!important}
         #parkingTicket .ticket-head{background:linear-gradient(135deg,#6f5211,#d4af37)!important;color:#fff!important;padding:28px 24px!important}
         #parkingTicket .ticket-head h1,#parkingTicket .ticket-head p{color:#fff!important}
-        #parkingTicket .ticket-body{grid-template-columns:minmax(0,1fr) 200px!important;gap:28px!important;padding:28px!important}
+        #parkingTicket .ticket-body{grid-template-columns:minmax(0,1fr) 220px!important;gap:28px!important;padding:28px!important}
         #parkingTicket .detail small{color:#d4af37!important;font-size:11px!important;letter-spacing:.08em!important}
         #parkingTicket .detail strong{display:block;color:#f8fafc!important;font-size:15px!important;line-height:1.5!important}
         #parkingTicket .ticket-foot{background:#0b1220!important;color:#cbd5e1!important;border-top:1px dashed #d4af37!important}
         #parkingTicket .qr-area{background:#fff!important;color:#111827!important;border-radius:16px!important;padding:16px 10px!important;border:1px solid #e5e7eb!important}
         #parkingTicket .qr-area small{color:#334155!important;font-weight:600!important}
-        #parkingTicket #qrcode{background:#fff!important;min-height:170px!important;width:100%!important}
-        #parkingTicket #qrcode img,#parkingTicket #qrcode canvas{display:block!important;width:150px!important;height:150px!important;max-width:100%!important;object-fit:contain!important;margin:auto!important}
+        #parkingTicket #qrcode{display:grid!important;place-items:center!important;background:#fff!important;width:180px!important;height:180px!important;min-height:180px!important;margin:0 auto!important}
+        #parkingTicket #qrcode img{display:none!important}
+        #parkingTicket #qrcode canvas{display:block!important;width:180px!important;height:180px!important;max-width:100%!important;image-rendering:pixelated!important}
         .ticket-actions button{font-size:14px!important;transition:transform .2s ease,opacity .2s ease}
         .ticket-actions button:hover{transform:translateY(-2px);opacity:.92}
         .primary-ticket{background:linear-gradient(135deg,#d4af37,#f3d879)!important;color:#171717!important}
@@ -74,10 +75,10 @@
         <div class="ticket-actions">
             <button class="primary-ticket" onclick="window.print()">Print / Save Ticket</button>
             <button class="secondary-ticket" onclick="location.href='mybooking.html'">My Bookings</button>
-            <button class="secondary-ticket" onclick="location.href='dashboard.html'">Dashboard</button>
+            <button class="secondary-ticket" id="ticketDashboard" onclick="location.href='places.html'">Dashboard</button>
         </div>
     </main>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'"></script>
     <div id="demoSMSBox" style="display:none;position:fixed;right:20px;bottom:20px;width:320px;max-width:calc(100% - 40px);padding:20px;background:#111827;color:white;border:1px solid #22c55e;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:9999;font-family:Arial,sans-serif;">
         <h3 style="margin-top:0;color:#86efac;"><i data-lucide="smartphone"></i> Demo SMS Notification</h3>
         <p id="demoSMSMessage" style="font-size:14px;line-height:1.7;white-space:pre-line;"></p>
@@ -96,26 +97,33 @@
                 return;
             }
             document.getElementById("ticketId").textContent = "#PE" + String(b.id).padStart(5, "0");
+            if (b.place_id) {
+                document.getElementById("ticketDashboard").onclick =
+                    () => location.href = "dashboard.html?place=" + encodeURIComponent(b.place_id);
+            }
             document.getElementById("ticketSlot").textContent = b.slot;
             document.getElementById("ticketVehicle").textContent = b.vehicle;
             document.getElementById("ticketDate").textContent = b.date;
             document.getElementById("ticketTime").textContent = b.time;
             document.getElementById("ticketDuration").textContent = b.duration + " minutes";
             document.getElementById("ticketStatus").textContent = b.status;
-            const placeId=String(b.slot||"").split("-")[0];
-            const places={M1:{name:"Phoenix Marketcity",type:"Shopping Mall",location:"Velachery Main Road, Velachery, Chennai"},M2:{name:"Express Avenue Mall",type:"Shopping Mall",location:"Whites Road, Royapettah, Chennai"},M3:{name:"VR Chennai",type:"Shopping Mall",location:"Jawaharlal Nehru Road, Anna Nagar, Chennai"},M4:{name:"Forum Vijaya Mall",type:"Shopping Mall",location:"Vadapalani, Chennai"},M5:{name:"Ampa Skywalk",type:"Shopping Mall",location:"Nelson Manickam Road, Aminjikarai, Chennai"},C1:{name:"Sathyam Cinemas",type:"Cinema Hall",location:"Royapettah, Chennai"},C2:{name:"PVR INOX Grand Galada",type:"Cinema Hall",location:"Pallavaram, Chennai"},C3:{name:"PVR Escape",type:"Cinema Hall",location:"Express Avenue, Royapettah, Chennai"},C4:{name:"AGS Cinemas",type:"Cinema Hall",location:"T. Nagar, Chennai"},C5:{name:"Rohini Silver Screens",type:"Cinema Hall",location:"Koyambedu, Chennai"},C6:{name:"Luxe Cinemas",type:"Cinema Hall",location:"Phoenix Marketcity, Velachery, Chennai"}};
-            const place=places[placeId]||{name:placeId,type:/^C/.test(placeId)?"Cinema Hall":"Shopping Mall",location:"Chennai"};
-            const isBike=/-B\d+$/.test(b.slot||""); const isCinema=/^C[1-6]-/.test(b.slot||""); const rate=isCinema?(isBike?10:20):(isBike?20:50); const hours=Math.ceil(Number(b.duration||0)/60); const cost=isCinema?rate:hours*rate;
-            document.getElementById("ticketPlaceType").textContent=place.type;
-            document.getElementById("ticketPlace").textContent=place.name+" — "+place.location;
+            const isBike=String(b.slot||"").startsWith("B"); const isCinema=b.place_type==="Cinema"; const rate=isCinema?(isBike?10:20):(isBike?20:50); const hours=Math.ceil(Number(b.duration||0)/60); const cost=isCinema?rate:hours*rate;
+            const placeName=b.place_name||"Location unavailable";
+            const placeAddress=b.place_address||"";
+            document.getElementById("ticketPlaceType").textContent=isCinema?"Cinema Hall":"Shopping Mall";
+            document.getElementById("ticketPlace").textContent=placeName+(placeAddress?" — "+placeAddress:"");
             document.getElementById("ticketCost").textContent=isCinema?("₹"+cost+" estimated (per movie show)"):("₹"+cost+" estimated ("+hours+" hr × ₹"+rate+")");
-            const qrDetails = `ParkEase Parking Ticket\nBooking ID: PE${String(b.id).padStart(5, "0")}\nSlot: ${b.slot}\nVehicle: ${b.vehicle}\nDate: ${b.date}\nTime: ${b.time}\nDuration: ${b.duration} minutes\nStatus: ${b.status}
-Place: ${place.name}, ${place.location}
-Estimated Cost: ₹${cost}${isCinema ? " (per movie show)" : ""}`;
+            const qrDetails = `ParkEase Ticket\nID: PE${String(b.id).padStart(5, "0")}\nSlot: ${b.slot}\nVehicle: ${b.vehicle}\nDate: ${b.date}\nTime: ${b.time}\nDuration: ${b.duration}m\nStatus: ${b.status}\nPlace: ${placeName}`;
+            const qrElement = document.getElementById("qrcode");
             if (window.QRCode) {
-                new QRCode(document.getElementById("qrcode"), {text: qrDetails, width:150, height:150, correctLevel: QRCode.CorrectLevel.M});
+                try {
+                    new QRCode(qrElement, {text: qrDetails, width:180, height:180, correctLevel: QRCode.CorrectLevel.M});
+                } catch (error) {
+                    console.error("Unable to generate booking QR code.", error);
+                    qrElement.textContent = "QR code could not be generated.";
+                }
             } else {
-                document.getElementById("qrcode").innerHTML = "<div style="padding:18px;color:#334155;font-size:13px;line-height:1.5">QR code could not load.<br>Connect to the internet and refresh this ticket.</div>";
+                qrElement.textContent = "QR library unavailable. Refresh to try again.";
             }
             document.getElementById("demoSMSMessage").textContent =
                 `To: ${b.phone}\n\nParkEase: Your parking booking is confirmed!\nSlot: ${b.slot}\nVehicle: ${b.vehicle}\nDate: ${b.date}\nTime: ${b.time}`;

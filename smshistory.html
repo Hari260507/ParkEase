@@ -60,8 +60,8 @@
         <h1><i data-lucide="smartphone"></i> SMS History</h1>
         <p>View your ParkEase booking notifications.</p>
 
-        <button class="sms-btn" onclick="location.href='dashboard.html'">
-            Back to Dashboard
+        <button class="sms-btn" onclick="location.href='places.html'">
+            Choose Location
         </button>
 
         <button class="sms-btn" onclick="clearHistory()">
@@ -78,14 +78,14 @@ async function loadSMS(){
  const list=document.getElementById("smsList");list.replaceChildren();
  try {const data=await apiRequest("/api/sms");if(!data.messages.length){list.innerHTML='<div class="sms-empty">No SMS notifications yet.</div>';return;}
  data.messages.forEach(sms=>{const card=document.createElement("div");card.className="sms-card";
- const title=document.createElement("h3");title.textContent="<i data-lucide="check-circle"></i> "+sms.type;
+ const title=document.createElement("h3");title.textContent=sms.type;
  const phone=document.createElement("p");phone.textContent="Mobile: "+sms.phone;
  const msg=document.createElement("p");msg.textContent=sms.message;
  const date=document.createElement("div");date.className="sms-date";date.textContent="Date: "+new Date(sms.created_at).toLocaleString();
  card.append(title,phone,msg,date);list.appendChild(card);});
- }catch(e){alert("Please login first.");location.href="login.html";}
+ }catch(e){if(e.status===401){alert("Please login first.");location.href="login.html";return;}alert(e.message);}
 }
-async function clearHistory(){if(confirm("Delete all SMS history?")){try{await apiRequest("/api/sms",{method:"DELETE"});loadSMS();}catch(e){alert(e.message);}}}
+async function clearHistory(){if(confirm("Delete all SMS history?")){try{await apiRequest("/api/sms",{method:"DELETE"});loadSMS();}catch(e){if(e.status===401){location.href="login.html";return;}alert(e.message);}}}
 loadSMS();
 
 </script>

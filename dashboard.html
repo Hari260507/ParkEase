@@ -1,165 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ParkEase - Dashboard</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="premium.css">
-
-    <style>
-        .slots .slot.available {
-            background: #16a34a !important;
-            color: white !important;
-            border: 1px solid #15803d !important;
-            opacity: 1;
-        }
-
-        .slots .slot.occupied {
-            background: #dc2626 !important;
-            color: white !important;
-            border: 1px solid #b91c1c !important;
-            opacity: 1;
-            cursor: not-allowed;
-        }
-
-        .slots .slot.ending-soon {
-            background: #eab308 !important;
-            color: #111827 !important;
-            border: 1px solid #ca8a04 !important;
-            opacity: 1;
-        }
-
-        .slot-legend {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin: 15px 0;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 14px;
-        }
-
-        .legend-color {
-            width: 13px;
-            height: 13px;
-            border-radius: 3px;
-            display: inline-block;
-        }
-    </style>
-<link rel="stylesheet" href="luxury-black-gold.css">
-<link rel="stylesheet" href="theme-toggle.css">
-</head>
-
-<body>
-    <div class="container">
-
-        <h1>ParkEase</h1>
-        <h2>Available Parking Slots</h2>
-        <p style="color:#aab6d0">Choose a mall or cinema hall and location first. Slots are shown only for your selected location.</p>
-
-        <p id="welcomeMessage"></p>
-
-        <div class="slot-legend">
-            <div class="legend-item">
-                <span class="legend-color" style="background:#16a34a"></span>
-                Available
-            </div>
-
-            <div class="legend-item">
-                <span class="legend-color" style="background:#dc2626"></span>
-                Occupied
-            </div>
-
-            <div class="legend-item">
-                <span class="legend-color" style="background:#eab308"></span>
-                Ending Soon
-            </div>
-        </div>
-
-        <div class="dashboard-stats">
-            <p>Available: <span id="availableCount">0</span></p>
-            <p>Occupied: <span id="occupiedCount">0</span></p>
-            <p>Ending Soon: <span id="endingCount">0</span></p>
-        </div>
-
-        <div class="slot-controls">
-            <input
-                type="text"
-                id="searchSlot"
-                placeholder="Search slot (e.g. A1)"
-                oninput="renderSlots()">
-
-            <select id="statusFilter" onchange="renderSlots()">
-                <option value="all">All Slots</option>
-                <option value="available">Available</option>
-                <option value="occupied">Occupied</option>
-                <option value="ending">Ending Soon</option>
-            </select>
-        </div>
-
-        <div id="slots" class="slots"></div>
-
-        <div class="dashboard-buttons">
-            <button onclick="location.href='places.html'">Choose Mall / Cinema</button>
-            <button onclick="location.href='mybooking.html'">
-                My Bookings
-            </button>
-
-            <button onclick="location.href='profile.html'">
-                My Profile
-            </button>
-
-            <button onclick="location.href='smshistory.html'">
-                <i data-lucide="smartphone"></i> SMS History
-            </button>
-
-            <button onclick="logout()">
-                Logout
-            </button>
-        </div>
-
-    </div>
-
-    <script src="api.js"></script>
-<script>
-
-const params=new URLSearchParams(location.search), placeId=params.get("place"); let placeInfo=null; const slotsContainer=document.getElementById("slots");let currentBookings=[];
-async function loadDashboard(){
- if(!placeId){location.replace("places.html");return;}
- try {const data=await apiRequest("/api/me");document.getElementById("welcomeMessage").textContent="Welcome, "+data.user.name+"!";
- const places=(await apiRequest("/api/places")).places;placeInfo=places.find(p=>p.id===placeId)||places[0];document.getElementById("welcomeMessage").textContent += " — " + placeInfo.name;
- const result=await apiRequest("/api/slots");currentBookings=result.bookings;renderSlots();}
- catch(e){alert("Please login first.");location.href="login.html";}
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ParkEase - Dashboard</title><link rel="stylesheet" href="style.css">
+<style>
+.floor{margin:22px 0;padding:20px;border:1px solid #34365c;border-radius:16px;background:#171b32}
+.floor h3{margin:0 0 16px}.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:9px}
+.slot{min-height:46px;padding:10px 4px;border:1px solid transparent;border-radius:9px;font-weight:700;cursor:pointer}
+.slot.available{background:#123c36;color:#6ee7b7;border-color:#167c65}.slot.booked{background:#49232f;color:#fda4af;border-color:#85374c;cursor:not-allowed}
+.slot.ending-soon{background:#554519;color:#f5e7ad;border-color:#a98220;cursor:not-allowed}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0;color:#d8dcf5}.legend span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}
+.controls label{display:block;text-align:left;font-weight:700}.controls input,.controls select{width:100%;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:22px 0}
+.stats p{margin:0;padding:16px;border:1px solid #34365c;border-radius:12px;background:#171b32;text-align:left}
+.stats span{display:block;color:#b5bad3;font-size:13px}.stats strong{display:block;margin-top:8px;color:#f0d77a;font-size:25px}
+.dashboard-heading{text-align:left}.dashboard-heading h1{margin-bottom:4px}.dashboard-heading p{margin:6px 0}
+.dashboard-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.dashboard-buttons button{flex:1 1 150px;min-height:46px;margin:0}
+.dashboard-status{min-height:24px;margin:10px 0;color:#fca5a5;text-align:left}
+.empty-slots{padding:20px;border:1px dashed #555779;border-radius:12px;color:#b5bad3}
+@media(max-width:500px){.floor{padding:14px}.dashboard-buttons{display:grid;grid-template-columns:1fr 1fr}.dashboard-buttons button{padding:10px}}
+</style></head><body><div class="container">
+<header class="dashboard-heading"><h1>ParkEase</h1><h2>Parking Dashboard</h2><p id="welcomeMessage"></p><p id="placeMessage"></p></header>
+<p id="dashboardStatus" class="dashboard-status" role="status" aria-live="polite"></p>
+<section class="stats" aria-label="Parking availability">
+<p><span>Total Slots</span><strong id="totalSlots">0</strong></p><p><span>Car Slots</span><strong id="carSlots">0</strong></p><p><span>Bike Slots</span><strong id="bikeSlots">0</strong></p><p><span>Available</span><strong id="availableCount">0</strong></p><p><span>Booked</span><strong id="bookedCount">0</strong></p><p><span>Ending Soon</span><strong id="endingCount">0</strong></p></section>
+<div class="legend" aria-label="Slot status legend"><span><i class="dot" style="background:#16a34a"></i>Available</span><span><i class="dot" style="background:#dc2626"></i>Booked</span><span><i class="dot" style="background:#eab308"></i>Ending Soon</span></div>
+<div class="controls"><label for="vehicleType">Vehicle type<select id="vehicleType"><option value="Car">Car</option><option value="Bike">Bike</option></select></label>
+<label for="searchSlot">Search slot<input id="searchSlot" placeholder="e.g. C1 or B1" autocomplete="off"></label>
+<label for="statusFilter">Status<select id="statusFilter"><option value="all">All slots</option><option value="available">Available</option><option value="booked">Booked</option><option value="ending">Ending soon</option></select></label></div>
+<div id="floors" aria-live="polite"></div>
+<nav class="dashboard-buttons" aria-label="Dashboard navigation"><button type="button" onclick="location.href='places.html'">Change Location</button><button type="button" onclick="location.href='mybooking.html'">My Bookings</button><button type="button" onclick="location.href='profile.html'">My Profile</button><button type="button" onclick="location.href='smshistory.html'">SMS History</button><button type="button" onclick="logout()">Logout</button></nav>
+</div><script src="api.js"></script><script>
+const placeId=new URLSearchParams(location.search).get("place")||"";
+let currentBookings=[],floors={},placeType="",vehicleTypeInitialized=false,loading=false;
+async function loadDashboard(){if(loading)return;loading=true;try{
+const me=await apiRequest("/api/me");document.getElementById("welcomeMessage").textContent="Welcome, "+me.user.name+"!";
+if(!placeId){location.href="places.html";return;}
+const defaultType=(me.user.type||"Car").toLowerCase()==="bike"?"Bike":"Car";
+const select=document.getElementById("vehicleType");
+if (select && !vehicleTypeInitialized) {
+  select.value=defaultType;
+  vehicleTypeInitialized=true;
 }
+const result=await apiRequest("/api/slots?place="+encodeURIComponent(placeId));currentBookings=result.bookings||[];floors=result.floors;placeType=result.place.type||"";
+document.getElementById("placeMessage").textContent=result.place.name+" — "+result.place.address;
+document.getElementById("dashboardStatus").textContent="";
+document.getElementById("totalSlots").textContent=result.total_slots;document.getElementById("carSlots").textContent=result.car_slots;document.getElementById("bikeSlots").textContent=result.bike_slots;renderSlots();
+}catch(e){if(e.status===401){location.href="login.html";return;}document.getElementById("dashboardStatus").textContent=e.message||"Unable to load parking availability.";
+}finally{loading=false;}}
 function getStatus(slot){
- const now=Date.now(), b=currentBookings.filter(x=>x.slot===slot && new Date(x.end_time).getTime()>now).sort((a,b)=>new Date(a.end_time)-new Date(b.end_time))[0];
- if(!b)return "available";
- return new Date(b.end_time).getTime()-now<=10*60000?"ending":"occupied";
+const now=Date.now(),bookings=currentBookings.filter(x=>x.slot===slot&&new Date(x.end_time).getTime()>now);
+const current=bookings.filter(x=>new Date(x.start_time).getTime()<=now).sort((a,b)=>new Date(a.end_time)-new Date(b.end_time))[0];
+if(current&&new Date(current.end_time).getTime()-now<=10*60000)return "ending";
+return bookings.length?"booked":"available";
 }
-function bookSlot(slot){if(getStatus(slot)!=="available"){alert("This slot is already booked.");return;}location.href="booking.html?slot="+encodeURIComponent(slot);}
+function bookSlot(slot){if(getStatus(slot)!=="available"){return;}const type=document.getElementById("vehicleType").value;location.href="booking.html?place="+encodeURIComponent(placeId)+"&slot="+encodeURIComponent(slot)+"&type="+encodeURIComponent(type);}
 function renderSlots(){
- if(!slotsContainer)return;
- const search=document.getElementById("searchSlot").value.trim().toUpperCase(),filter=document.getElementById("statusFilter").value;
- slotsContainer.replaceChildren();let available=0,occupied=0,ending=0;
- for(let i=1;i<=100;i++){const slot=placeId+"-"+(i<=40?"A":"B")+(i<=40?i:i-40),status=getStatus(slot);if(status==="available")available++;else if(status==="ending")ending++;else occupied++;
- if(!slot.includes(search)||(filter==="available"&&status!=="available")||(filter==="occupied"&&status!=="occupied")||(filter==="ending"&&status!=="ending"))continue;
- const b=document.createElement("button");b.type="button";b.className="slot "+(status==="ending"?"ending-soon":status);b.textContent=slot;
- if(status==="available")b.onclick=()=>bookSlot(slot);else b.disabled=true;slotsContainer.appendChild(b);}
- document.getElementById("availableCount").textContent=available;document.getElementById("occupiedCount").textContent=occupied;document.getElementById("endingCount").textContent=ending;
+const type=document.getElementById("vehicleType").value,search=document.getElementById("searchSlot").value.trim().toUpperCase(),filter=document.getElementById("statusFilter").value,root=document.getElementById("floors");
+root.replaceChildren();let available=0,booked=0,ending=0;
+const groups=placeType==="Cinema"
+? [{title:type+" Parking Slots",slots:Object.values(floors).flatMap(types=>Array.isArray(types[type])?types[type]:[])}]
+: Object.entries(floors).map(([floor,types])=>({title:"Floor "+floor+" — "+type+" Parking",slots:Array.isArray(types[type])?types[type]:[]}));
+const exactSlot=groups.some(group=>group.slots.includes(search));
+groups.forEach(group=>{const section=document.createElement("section");section.className="floor";const heading=document.createElement("h3");heading.textContent=group.title;section.appendChild(heading);
+const grid=document.createElement("div");grid.className="slots";
+const slots=group.slots;
+slots.forEach(slot=>{const status=getStatus(slot);if(status==="available")available++;else if(status==="ending")ending++;else booked++;
+if(!(exactSlot?slot===search:slot.includes(search))||(filter==="available"&&status!=="available")||(filter==="booked"&&status!=="booked")||(filter==="ending"&&status!=="ending"))return;
+const b=document.createElement("button");b.type="button";b.className="slot "+(status==="ending"?"ending-soon":status);b.textContent=slot;
+if(status==="available")b.onclick=()=>bookSlot(slot);else b.disabled=true;grid.appendChild(b);});
+if(grid.children.length){section.appendChild(grid);root.appendChild(section);}});
+if(!root.children.length){const empty=document.createElement("p");empty.className="empty-slots";empty.textContent="No slots match these filters.";root.appendChild(empty);}
+document.getElementById("availableCount").textContent=available;document.getElementById("bookedCount").textContent=booked;document.getElementById("endingCount").textContent=ending;
 }
-async function logout(){if(confirm("Are you sure you want to logout?")){try{await apiRequest("/api/logout",{method:"POST"});}catch(e){} location.href="login.html";}}
-document.getElementById("searchSlot").addEventListener("input",renderSlots);document.getElementById("statusFilter").addEventListener("change",renderSlots);
+async function logout(){if(confirm("Are you sure you want to logout?")){try{await apiRequest("/api/logout",{method:"POST"});location.href="login.html";}catch(e){alert(e.message);}}}
+document.getElementById("vehicleType").addEventListener("change",renderSlots);
+document.getElementById("searchSlot").addEventListener("input",renderSlots);
+document.getElementById("statusFilter").addEventListener("change",renderSlots);
 loadDashboard();setInterval(loadDashboard,10000);
-
-</script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<script>document.addEventListener("DOMContentLoaded", function(){ if(window.lucide) lucide.createIcons(); });</script>
-<script src="theme-toggle.js"></script>
-</body>
-</html>
+</script></body></html>

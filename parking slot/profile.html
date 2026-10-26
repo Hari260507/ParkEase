@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile - ParkEase</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="premium.css">
+<link rel="stylesheet" href="luxury-black-gold.css">
+<link rel="stylesheet" href="theme-toggle.css">
 </head>
 <body>
 <div class="container">
@@ -15,7 +18,11 @@
     <input id="name" type="text" placeholder="Full Name">
     <input id="address" type="text" placeholder="Address">
     <input id="vehicle" type="text" placeholder="Vehicle Number">
-    <input id="type" type="text" placeholder="Vehicle Type">
+    <label for="type">Vehicle Type</label>
+    <select id="type" required>
+        <option value="Car">Car</option>
+        <option value="Bike">Bike</option>
+    </select>
     <input id="phone" type="tel" readonly>
     <input id="password" type="password" placeholder="New password (optional)">
 
@@ -43,5 +50,8 @@ async function saveProfile(){
 function goBack(){location.href="mybooking.html";}
 
 </script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>document.addEventListener("DOMContentLoaded", function(){ if(window.lucide) lucide.createIcons(); });</script>
+<script src="theme-toggle.js"></script>
 </body>
 </html>

@@ -18,7 +18,11 @@
     <input id="name" type="text" placeholder="Full Name">
     <input id="address" type="text" placeholder="Address">
     <input id="vehicle" type="text" placeholder="Vehicle Number">
-    <input id="type" type="text" placeholder="Vehicle Type">
+    <label for="type">Vehicle Type</label>
+    <select id="type" required>
+        <option value="Car">Car</option>
+        <option value="Bike">Bike</option>
+    </select>
     <input id="phone" type="tel" readonly>
     <input id="password" type="password" placeholder="New password (optional)">
 
@@ -33,7 +37,7 @@ let user=null;
 (async function loadProfile(){
  try { user=(await apiRequest("/api/me")).user;
  ["name","address","vehicle","type","phone"].forEach(k=>document.getElementById(k).value=user[k]||""); }
- catch(e){alert("Please login first.");location.href="login.html";}
+ catch(e){if(e.status===401){alert("Please login first.");location.href="login.html";return;}alert(e.message);}
 })();
 async function saveProfile(){
  const name=document.getElementById("name").value.trim(), address=document.getElementById("address").value.trim();
@@ -41,7 +45,7 @@ async function saveProfile(){
  const password=document.getElementById("password").value;
  if(!name||!address||!vehicle||!type){alert("Please fill all details.");return;}
  try { await apiRequest("/api/profile",{method:"PUT",body:JSON.stringify({name,address,vehicle,type,password})}); alert("Your details have been updated!"); location.href="mybooking.html"; }
- catch(e){alert(e.message);}
+ catch(e){if(e.status===401){location.href="login.html";return;}alert(e.message);}
 }
 function goBack(){location.href="mybooking.html";}
 

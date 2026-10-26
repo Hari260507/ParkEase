@@ -8,6 +8,8 @@
     <title>ParkEase | Smart Parking Management</title>
 
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="premium.css">
+    <link rel="stylesheet" href="redesign-overrides.css">
 
     <style>
         /* ParkEase Home Page Only */
@@ -16,7 +18,7 @@
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            background: #080d1c;
+            background: #0b0b0d;
             color: #f8fafc;
             font-family: Arial, sans-serif;
             overflow-x: hidden;
@@ -44,7 +46,7 @@
             align-items: center;
             gap: 20px;
             border-bottom: 1px solid rgba(255,255,255,0.08);
-            background: rgba(8,13,28,0.95);
+            background: rgba(11,11,13,0.97);
         }
 
         .home-logo {
@@ -57,7 +59,7 @@
         }
 
         .home-logo span {
-            color: #a78bfa;
+            color: #f0d77a;
         }
 
         .home-logo-icon {
@@ -66,7 +68,7 @@
             display: grid;
             place-items: center;
             border-radius: 12px;
-            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            background: linear-gradient(135deg, #d4af37, #a98220);
             font-size: 23px;
         }
 
@@ -79,20 +81,20 @@
         }
 
         .home-nav-links a:hover {
-            color: #c4b5fd;
+            color: #f5e7ad;
         }
 
         .home-nav-login {
             padding: 11px 23px;
             border-radius: 9px;
-            background: #7c3aed;
+            background: #d4af37;
             color: white !important;
             font-weight: bold;
         }
 
         .home-nav-login:hover,
         .home-primary-btn:hover {
-            background: #6d28d9;
+            background: #aa8624;
         }
 
         .home-hero {
@@ -109,10 +111,10 @@
         .home-label {
             display: inline-block;
             padding: 9px 14px;
-            border: 1px solid rgba(167,139,250,0.3);
+            border: 1px solid rgba(212,175,55,0.3);
             border-radius: 30px;
-            background: rgba(124,58,237,0.12);
-            color: #c4b5fd;
+            background: rgba(212,175,55,0.12);
+            color: #f5e7ad;
             font-size: 13px;
             font-weight: bold;
             letter-spacing: 0.5px;
@@ -127,7 +129,7 @@
         }
 
         .home-hero h1 span {
-            color: #a78bfa;
+            color: #f0d77a;
         }
 
         .home-hero-description {
@@ -157,19 +159,19 @@
         }
 
         .home-primary-btn {
-            border: 1px solid #7c3aed;
-            background: #7c3aed;
+            border: 1px solid #d4af37;
+            background: #d4af37;
             color: white;
         }
 
         .home-secondary-btn {
             border: 1px solid #374151;
-            background: #111a2e;
+            background: #1c1c1f;
             color: #e2e8f0;
         }
 
         .home-secondary-btn:hover {
-            border-color: #a78bfa;
+            border-color: #f0d77a;
         }
 
         .home-visual {
@@ -307,13 +309,13 @@
             padding: 28px;
             border: 1px solid #25304a;
             border-radius: 17px;
-            background: #111a2e;
+            background: #1c1c1f;
             transition: transform 0.2s, border-color 0.2s;
         }
 
         .home-card:hover {
             transform: translateY(-5px);
-            border-color: #7c3aed;
+            border-color: #d4af37;
         }
 
         .home-card-icon {
@@ -352,7 +354,7 @@
             padding: 25px 16px;
             border: 1px solid #25304a;
             border-radius: 15px;
-            background: #111a2e;
+            background: #1c1c1f;
         }
 
         .home-step-number {
@@ -362,7 +364,7 @@
             place-items: center;
             margin: 0 auto 17px;
             border-radius: 50%;
-            background: #7c3aed;
+            background: #d4af37;
             color: white;
             font-weight: bold;
         }
@@ -394,7 +396,7 @@
             gap: 14px;
             border: 1px solid #25304a;
             border-radius: 14px;
-            background: #111a2e;
+            background: #1c1c1f;
         }
 
         .home-colour-box {
@@ -607,7 +609,56 @@
                 padding: 23px;
             }
         }
-    </style>
+
+/* GRAND HOMEPAGE UPGRADE */
+.home-page{background:#060816!important;background-image:radial-gradient(ellipse at 12% 5%,rgba(124,58,237,.22),transparent 38%),radial-gradient(ellipse at 88% 20%,rgba(37,99,235,.16),transparent 34%),linear-gradient(180deg,#080b1b 0%,#0a1022 55%,#070a16 100%)!important;color:#f8fafc}
+.home-navbar{position:sticky;top:0;z-index:50;padding:17px 7%;background:rgba(7,10,24,.78)!important;backdrop-filter:blur(18px);border-bottom:1px solid rgba(167,139,250,.18);box-shadow:0 10px 35px rgba(0,0,0,.15)}
+.home-logo{letter-spacing:-.7px}.home-logo-icon{box-shadow:0 8px 28px rgba(124,58,237,.45);border:1px solid rgba(255,255,255,.18)}
+.home-nav-links{gap:26px}.home-nav-links a{transition:color .2s,transform .2s}.home-nav-links a:hover{transform:translateY(-2px)}
+.home-nav-login,.home-primary-btn{background:linear-gradient(135deg,#d4af37,#a98220)!important;border:1px solid rgba(196,181,253,.45)!important;box-shadow:0 9px 28px rgba(99,102,241,.26);transition:transform .22s,box-shadow .22s,filter .22s!important}
+.home-nav-login:hover,.home-primary-btn:hover{transform:translateY(-3px);box-shadow:0 15px 36px rgba(99,102,241,.4);filter:brightness(1.12)}
+.home-hero{padding-top:96px;padding-bottom:100px;gap:64px;position:relative}
+.home-label{background:rgba(124,58,237,.14);border-color:rgba(167,139,250,.4);box-shadow:inset 0 0 18px rgba(124,58,237,.08);letter-spacing:1px;text-transform:uppercase}
+.home-hero h1{font-size:clamp(42px,5.2vw,74px);letter-spacing:-2.4px;line-height:1.06;text-wrap:balance}
+.home-hero h1 span{background:linear-gradient(100deg,#f5e7ad,#818cf8 55%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.home-hero-description{font-size:17px;line-height:1.9;color:#b6c0d5;max-width:570px}
+.home-secondary-btn{background:rgba(20,29,53,.75)!important;border-color:rgba(148,163,184,.28)!important;transition:all .22s!important}.home-secondary-btn:hover{transform:translateY(-3px);background:rgba(36,48,78,.9)!important;box-shadow:0 10px 25px rgba(0,0,0,.22)}
+.home-visual{border:1px solid rgba(167,139,250,.28);border-radius:28px;background:linear-gradient(145deg,rgba(20,29,54,.96),rgba(10,16,34,.96))!important;box-shadow:0 35px 90px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.06);transform:perspective(1000px) rotateY(-2deg);transition:transform .35s,box-shadow .35s}.home-visual:hover{transform:perspective(1000px) rotateY(0) translateY(-5px);box-shadow:0 42px 100px rgba(0,0,0,.48),0 0 40px rgba(124,58,237,.1)}
+.home-section{padding-top:82px!important;padding-bottom:82px!important}.home-section-heading h2,.home-cta h2{letter-spacing:-1.2px;font-size:clamp(30px,4vw,46px)}
+.home-section-heading p{color:#aeb9ce!important;line-height:1.8}
+.home-feature-card,.home-colour-card,.home-future-box,.home-cta{border:1px solid rgba(148,163,184,.16)!important;background:linear-gradient(145deg,rgba(19,28,51,.88),rgba(11,17,34,.9))!important;box-shadow:0 18px 48px rgba(0,0,0,.18);border-radius:20px!important;transition:transform .25s,border-color .25s,box-shadow .25s}
+.home-feature-card:hover,.home-colour-card:hover,.home-future-item:hover{transform:translateY(-5px);border-color:rgba(167,139,250,.4)!important;box-shadow:0 22px 45px rgba(0,0,0,.25)}
+.home-feature-card h3,.home-colour-card h3,.home-future-item strong{color:#f4f5ff!important}.home-feature-card p,.home-colour-card p,.home-future-item p{color:#aeb9ce!important;line-height:1.75}
+.home-future-box{padding:clamp(22px,4vw,42px)!important}.home-future-item{border:1px solid rgba(148,163,184,.12);background:rgba(255,255,255,.025);border-radius:15px;padding:17px;transition:all .25s}
+.home-cta{text-align:center;margin:35px auto 70px!important;padding:clamp(32px,6vw,70px)!important;max-width:1120px;background:radial-gradient(ellipse at top,rgba(124,58,237,.2),transparent 60%),linear-gradient(135deg,#121a35,#0b1022)!important}
+.home-cta p{max-width:680px;margin:16px auto 28px;color:#b6c0d5;line-height:1.8}
+.home-footer{border-top:1px solid rgba(148,163,184,.14);background:rgba(4,7,17,.55);padding:32px 20px!important;color:#8592aa!important;line-height:1.8}
+@keyframes homeFadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.home-hero>div{animation:homeFadeUp .7s ease both}.home-hero>div:nth-child(2){animation-delay:.12s}
+@media(max-width:850px){.home-hero{grid-template-columns:1fr!important;padding-top:62px;padding-bottom:65px;gap:38px}.home-visual{transform:none}.home-navbar{padding:15px 5%;flex-wrap:wrap}.home-nav-links{gap:14px;flex-wrap:wrap}.home-hero h1{letter-spacing:-1.5px}}
+@media(max-width:520px){.home-navbar{align-items:flex-start}.home-logo{font-size:21px}.home-logo-icon{width:37px;height:37px}.home-nav-links{width:100%;justify-content:space-between;font-size:13px}.home-hero{padding-left:5%;padding-right:5%}.home-hero-buttons{flex-direction:column;align-items:stretch}.home-primary-btn,.home-secondary-btn{width:100%}.home-visual{padding:17px;border-radius:20px}.home-section{padding-left:5%!important;padding-right:5%!important}}
+@media(prefers-reduced-motion:reduce){.home-page *, .home-page *:before,.home-page *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+    <link rel="stylesheet" href="grand-redesign.css">
+<link rel="stylesheet" href="luxury-black-gold.css">
+
+<style id="park-ease-black-gold-page-fix">
+/* Homepage: remove the remaining blue/purple theme and use black + gold */
+.home-page, .home-page .home-hero, .home-page .home-section, .home-page .home-section-alt, .home-page .home-footer { background:#0b0b0d !important; background-image:none !important; }
+.home-page .home-navbar { background:rgba(11,11,13,.98)!important; border-color:rgba(212,175,55,.28)!important; }
+.home-page .home-hero h1 span, .home-page .home-section-heading span { background:linear-gradient(90deg,#fff0b8,#d4af37)!important; -webkit-background-clip:text!important; background-clip:text!important; color:transparent!important; }
+.home-page .home-label, .home-page .home-live-label { background:rgba(212,175,55,.10)!important; border-color:rgba(212,175,55,.4)!important; color:#f0d77a!important; }
+.home-page .home-primary-btn, .home-page .home-nav-login { background:linear-gradient(135deg,#f0d77a,#b88a24)!important; color:#17130b!important; border-color:#d4af37!important; box-shadow:0 8px 24px rgba(212,175,55,.16)!important; }
+.home-page .home-secondary-btn { background:#1c1c1f!important; color:#fff8e8!important; border-color:rgba(212,175,55,.32)!important; }
+.home-page .home-card, .home-page .home-step, .home-page .home-future-item, .home-page .home-future-box { background:linear-gradient(145deg,#202023,#151518)!important; border-color:rgba(212,175,55,.24)!important; }
+.home-page .home-card-icon, .home-page .home-step-number, .home-page .home-future-icon { background:rgba(212,175,55,.13)!important; color:#e6b85c!important; }
+.home-page .home-visual { background:linear-gradient(145deg,#202023,#111113)!important; border-color:rgba(212,175,55,.28)!important; }
+.home-page .home-visual-header, .home-page .home-visual-footer { border-color:rgba(212,175,55,.2)!important; }
+.home-page .home-colour-card { background:#1c1c1f!important; border-color:rgba(212,175,55,.22)!important; }
+</style>
+
+<link rel="stylesheet" href="theme-toggle.css">
 </head>
 
 <body class="home-page">
@@ -616,7 +667,7 @@
     <nav class="home-navbar">
 
         <a href="index.html" class="home-logo">
-            <div class="home-logo-icon">🅿️</div>
+            <div class="home-logo-icon"><i data-lucide="parking-circle"></i></div>
             Park<span>Ease</span>
         </a>
 
@@ -627,7 +678,8 @@
             <a href="login.html" class="home-nav-login">Login</a>
         </div>
 
-    </nav>
+    <span class="index-theme-control">Theme: use the Dark / Light toggle</span>
+</nav>
 
 
     <!-- Hero Section -->
@@ -676,49 +728,49 @@
             <div class="home-parking-grid">
 
                 <div class="home-parking-slot home-slot-green">
-                    <span>🅿️</span>
+                    <span><i data-lucide="parking-circle"></i></span>
                     A1
                     <small>Free</small>
                 </div>
 
                 <div class="home-parking-slot home-slot-red">
-                    <span>🚗</span>
+                    <span><i data-lucide="car-front"></i></span>
                     A2
                     <small>Booked</small>
                 </div>
 
                 <div class="home-parking-slot home-slot-green">
-                    <span>🅿️</span>
+                    <span><i data-lucide="parking-circle"></i></span>
                     A3
                     <small>Free</small>
                 </div>
 
                 <div class="home-parking-slot home-slot-yellow">
-                    <span>⏳</span>
+                    <span><i data-lucide="hourglass"></i></span>
                     A4
                     <small>Ending Soon</small>
                 </div>
 
                 <div class="home-parking-slot home-slot-red">
-                    <span>🚙</span>
+                    <span><i data-lucide="car-front"></i></span>
                     A5
                     <small>Booked</small>
                 </div>
 
                 <div class="home-parking-slot home-slot-green">
-                    <span>🅿️</span>
+                    <span><i data-lucide="parking-circle"></i></span>
                     A6
                     <small>Free</small>
                 </div>
 
                 <div class="home-parking-slot home-slot-green">
-                    <span>🅿️</span>
+                    <span><i data-lucide="parking-circle"></i></span>
                     A7
                     <small>Free</small>
                 </div>
 
                 <div class="home-parking-slot home-slot-red">
-                    <span>🚘</span>
+                    <span><i data-lucide="car-front"></i></span>
                     A8
                     <small>Booked</small>
                 </div>
@@ -770,7 +822,7 @@
         <div class="home-cards">
 
             <div class="home-card">
-                <div class="home-card-icon">🅿️</div>
+                <div class="home-card-icon"><i data-lucide="parking-circle"></i></div>
 
                 <h3>Easy Slot Booking</h3>
 
@@ -783,7 +835,7 @@
 
 
             <div class="home-card">
-                <div class="home-card-icon">🎨</div>
+                <div class="home-card-icon"><i data-lucide="palette"></i></div>
 
                 <h3>Clear Slot Status</h3>
 
@@ -796,7 +848,7 @@
 
 
             <div class="home-card">
-                <div class="home-card-icon">📋</div>
+                <div class="home-card-icon"><i data-lucide="clipboard-list"></i></div>
 
                 <h3>My Bookings</h3>
 
@@ -808,7 +860,7 @@
 
 
             <div class="home-card">
-                <div class="home-card-icon">👤</div>
+                <div class="home-card-icon"><i data-lucide="user-round"></i></div>
 
                 <h3>Personal Profile</h3>
 
@@ -820,7 +872,7 @@
 
 
             <div class="home-card">
-                <div class="home-card-icon">⏱️</div>
+                <div class="home-card-icon"><i data-lucide="timer"></i></div>
 
                 <h3>Time-Based Booking</h3>
 
@@ -832,7 +884,7 @@
 
 
             <div class="home-card">
-                <div class="home-card-icon">📱</div>
+                <div class="home-card-icon"><i data-lucide="smartphone"></i></div>
 
                 <h3>Simple Interface</h3>
 
@@ -991,6 +1043,24 @@
     </section>
 
 
+
+    <!-- Parking Locations and Pricing -->
+    <section class="home-section home-section-alt" id="locations-pricing">
+      <div class="home-section-heading">
+        <div class="home-label">LOCATIONS & PRICING</div>
+        <h2>Choose Where You’re Parking</h2>
+        <p>First select Mall or Cinema Hall, then choose a location to view available car and bike slots.</p>
+      </div>
+      <div class="home-future-grid">
+        <div class="home-future-item"><div class="home-future-icon"><i data-lucide="shopping-bag"></i></div><div><strong>5 Shopping Malls</strong><p>Phoenix Marketcity · Express Avenue · VR Chennai · Forum Vijaya Mall · Ampa Skywalk</p></div></div>
+        <div class="home-future-item"><div class="home-future-icon"><i data-lucide="clapperboard"></i></div><div><strong>6 Cinema Halls</strong><p>Sathyam Cinemas · PVR INOX Grand Galada · PVR Escape · AGS Cinemas · Rohini Silver Screens · Luxe Cinemas</p></div></div>
+        <div class="home-future-item"><div class="home-future-icon"><i data-lucide="car-front"></i></div><div><strong>Car Parking</strong><p>Malls: ₹50 per hour · Cinema halls: ₹20 per movie show (demo rates)</p></div></div>
+        <div class="home-future-item"><div class="home-future-icon"><i data-lucide="bike"></i></div><div><strong>Bike Parking</strong><p>Malls: ₹20 per hour · Cinema halls: ₹10 per movie show (demo rates)</p></div></div>
+      </div>
+      <p style="text-align:center;color:#a8b2c7;line-height:1.7;margin-top:22px;">Booking flow: Choose type → Choose location → Select vehicle type → View available slots → Confirm booking. Prices shown are project demo rates and may differ from actual venue charges.</p>
+      <div style="text-align:center;margin-top:20px;"><a href="places.html" class="home-primary-btn">Explore Locations &nbsp; →</a></div>
+    </section>
+
     <!-- Future Enhancements -->
     <section class="home-section" id="future">
 
@@ -1131,7 +1201,7 @@
     <footer class="home-footer">
 
         <p>
-            <strong style="color:#c4b5fd;">ParkEase</strong>
+            <strong style="color:#f5e7ad;">ParkEase</strong>
             — Smart Parking Slot Management System
         </p>
 
@@ -1146,5 +1216,8 @@
 
     </footer>
 
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>document.addEventListener("DOMContentLoaded", function(){ if(window.lucide) lucide.createIcons(); });</script>
+<script src="theme-toggle.js"></script>
 </body>
 </html>
