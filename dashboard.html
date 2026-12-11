@@ -50,9 +50,10 @@ document.getElementById("totalSlots").textContent=result.total_slots;document.ge
 }catch(e){if(e.status===401){location.href="login.html";return;}document.getElementById("dashboardStatus").textContent=e.message||"Unable to load parking availability.";
 }finally{loading=false;}}
 function getStatus(slot){
-const now=Date.now(),bookings=currentBookings.filter(x=>x.slot===slot&&new Date(x.end_time).getTime()>now);
+const now=Date.now(),bookings=currentBookings.filter(x=>x.slot===slot);
 const current=bookings.filter(x=>new Date(x.start_time).getTime()<=now).sort((a,b)=>new Date(a.end_time)-new Date(b.end_time))[0];
-if(current&&new Date(current.end_time).getTime()-now<=10*60000)return "ending";
+const remaining=current?new Date(current.end_time).getTime()-now:0;
+if(current&&remaining>=0&&remaining<=10*60000)return "ending";
 return bookings.length?"booked":"available";
 }
 function bookSlot(slot){if(getStatus(slot)!=="available"){return;}const type=document.getElementById("vehicleType").value;location.href="booking.html?place="+encodeURIComponent(placeId)+"&slot="+encodeURIComponent(slot)+"&type="+encodeURIComponent(type);}

@@ -1,55 +1,480 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ParkEase Admin Dashboard</title><link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="premium.css">
-<style>
- body{background:#0b0b0d;color:#eef2ff}.admin-wrap{max-width:1200px;margin:25px auto;padding:20px}
- .admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.admin-head p{color:#aab6cc}
- .admin-head button,.refresh{background:#d4af37;color:white;border:0;border-radius:9px;padding:10px 16px;cursor:pointer}
- .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:24px 0}
- .stat{background:#1c1c1f;border:1px solid #29344d;border-radius:15px;padding:18px}.stat span{display:block;color:#aab6cc;font-size:14px}.stat strong{display:block;font-size:30px;margin-top:8px}
- .panel{background:#1c1c1f;border:1px solid #29344d;border-radius:15px;padding:18px;margin:18px 0;overflow-x:auto}
- table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;padding:11px;border-bottom:1px solid #29344d;font-size:13px}th{color:#f5e7ad}
- .tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{padding:9px 14px;border-radius:8px;border:1px solid #34415b;background:#17243a;color:#fff;cursor:pointer}.tabs button.active{background:#d4af37}
- .status{padding:4px 8px;border-radius:6px;background:#23334b}.muted{color:#aab6cc}.error{color:#fca5a5}
- @media(max-width:600px){.admin-wrap{padding:10px}.stat strong{font-size:24px}}
-</style><link rel="stylesheet" href="luxury-black-gold.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParkEase Admin Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="premium.css">
+<link rel="stylesheet" href="luxury-black-gold.css">
 <link rel="stylesheet" href="theme-toggle.css">
-</head>
-<body><main class="admin-wrap">
-<header class="admin-head"><div><h1><i data-lucide="parking-circle"></i> ParkEase Admin</h1><p>Parking system overview and management</p></div><div><button class="refresh" onclick="loadAll()">Refresh</button> <button class="refresh" onclick="downloadReport('bookings')">⬇ Booking CSV</button> <button class="refresh" onclick="downloadReport('users')">⬇ Users CSV</button> <button onclick="logout()">Logout</button></div></header>
-<p id="notice" class="muted">Loading dashboard...</p>
-<section class="stat-grid">
-<div class="stat"><span>Total Parking Slots</span><strong id="totalSlots">—</strong></div>
-<div class="stat"><span>Available Slots</span><strong id="availableSlots">—</strong></div>
-<div class="stat"><span>Currently Occupied</span><strong id="occupiedSlots">—</strong></div>
-<div class="stat"><span>Registered Users</span><strong id="usersCount">—</strong></div>
-<div class="stat"><span>Active Bookings</span><strong id="activeCount">—</strong></div>
-<div class="stat"><span>Completed Bookings</span><strong id="completedCount">—</strong></div>
-<div class="stat"><span>Cancelled Bookings</span><strong id="cancelledCount">—</strong></div>
-</section>
-<section class="panel"><div class="tabs"><button id="bookingsTab" class="active" onclick="showTab('bookings')">All Bookings</button><button id="usersTab" onclick="showTab('users')">Registered Users</button></div>
-<div id="bookingsPanel"><h2>Recent Bookings</h2><div id="bookingsTable" class="muted">Loading...</div></div>
-<div id="usersPanel" hidden><h2>Registered Users</h2><div id="usersTable" class="muted">Loading...</div></div></section>
-</main>
-<script src="api.js"></script><script>
-function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-function showTab(tab){const isBookings=tab==='bookings';document.getElementById('bookingsPanel').hidden=!isBookings;document.getElementById('usersPanel').hidden=isBookings;document.getElementById('bookingsTab').classList.toggle('active',isBookings);document.getElementById('usersTab').classList.toggle('active',!isBookings);}
-async function loadAll(){
- try{
-  const [s,b,u]=await Promise.all([apiRequest('/api/admin/summary'),apiRequest('/api/admin/bookings'),apiRequest('/api/admin/users')]);
-  document.getElementById('totalSlots').textContent=s.total_slots;document.getElementById('availableSlots').textContent=s.available_slots;document.getElementById('occupiedSlots').textContent=s.occupied_slots;document.getElementById('usersCount').textContent=s.users;document.getElementById('activeCount').textContent=s.active_bookings;document.getElementById('completedCount').textContent=s.completed_bookings;document.getElementById('cancelledCount').textContent=s.cancelled_bookings;
-  if(!b.bookings.length) document.getElementById('bookingsTable').innerHTML='No bookings yet.'; else document.getElementById('bookingsTable').innerHTML='<table><thead><tr><th>ID</th><th>User</th><th>Phone</th><th>Location</th><th>Slot</th><th>Vehicle</th><th>Date</th><th>Time</th><th>Duration</th><th>Status</th></tr></thead><tbody>'+b.bookings.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.place_name||'Legacy booking')}</td><td>${esc(x.slot)}</td><td>${esc(x.vehicle)}</td><td>${esc(x.date)}</td><td>${esc(x.time)}</td><td>${esc(x.duration)} min</td><td><span class="status">${esc(x.status)}</span></td></tr>`).join('')+'</tbody></table>';
-  if(!u.users.length) document.getElementById('usersTable').innerHTML='No registered users yet.'; else document.getElementById('usersTable').innerHTML='<table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Address</th><th>Vehicle</th><th>Type</th><th>Bookings</th><th>Registered</th></tr></thead><tbody>'+u.users.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.address)}</td><td>${esc(x.vehicle)}</td><td>${esc(x.vehicle_type)}</td><td>${esc(x.booking_count)}</td><td>${esc(x.created_at)}</td></tr>`).join('')+'</tbody></table>';
-  document.getElementById('notice').textContent='Dashboard updated successfully.';
- }catch(e){document.getElementById('notice').textContent=e.message;document.getElementById('notice').className='error';if(e.message.toLowerCase().includes('admin login'))location.href='admin-login.html';}
+
+<style>
+
+/* Booking table layout fix */
+#bookingsTable {
+    width: 110%;
+    max-width: 110%;
+    overflow-x: auto;
 }
-function downloadReport(type){const file=type==='users'?'users.csv':'bookings.csv';window.location.href='/api/admin/export/'+file;}
-async function logout(){try{await apiRequest('/api/admin/logout',{method:'POST'});location.href='admin-login.html';}catch(e){document.getElementById('notice').textContent=e.message;document.getElementById('notice').className='error';}}
-loadAll();setInterval(loadAll,30000);
-</script><script src="https://unpkg.com/lucide@latest"></script>
-<script>document.addEventListener("DOMContentLoaded", function(){ if(window.lucide) lucide.createIcons(); });</script>
+
+#bookingsTable table {
+    width: max-content;
+    min-width: 1500px;
+    table-layout: auto;
+    border-collapse: collapse;
+}
+
+#bookingsTable th,
+#bookingsTable td {
+    padding: 14px 16px;
+    white-space: nowrap;
+    word-break: keep-all;
+    overflow-wrap: normal;
+    vertical-align: middle;
+    min-width: 80px;
+}
+
+#bookingsTable th:nth-child(1),
+#bookingsTable td:nth-child(1) {
+    min-width: 80px;
+}
+
+#bookingsTable th:nth-child(2),
+#bookingsTable td:nth-child(2) {
+    min-width: 150px;
+}
+
+#bookingsTable th:nth-child(3),
+#bookingsTable td:nth-child(3) {
+    min-width: 140px;
+}
+
+#bookingsTable th:nth-child(4),
+#bookingsTable td:nth-child(4) {
+    min-width: 190px;
+    white-space: normal;
+}
+
+#bookingsTable th:nth-child(6),
+#bookingsTable td:nth-child(6) {
+    min-width: 140px;
+}
+
+#bookingsTable th:nth-child(7),
+#bookingsTable td:nth-child(7),
+#bookingsTable th:nth-child(8),
+#bookingsTable td:nth-child(8) {
+    min-width: 110px;
+}
+
+#bookingsTable th:nth-child(10),
+#bookingsTable td:nth-child(10) {
+    min-width: 120px;
+}
+
+#bookingsTable th:nth-child(11),
+#bookingsTable td:nth-child(11) {
+    min-width: 160px;
+}
+
+.location-settings input,
+.location-settings select {
+    min-width: 110px;
+    padding: 8px;
+}
+
+.location-settings button {
+    padding: 8px 12px;
+}
+
+</style>
+</head>
+
+<body>
+<main class="admin-wrap">
+
+<header class="admin-head">
+    <div>
+        <h1><i data-lucide="parking-circle"></i> ParkEase Admin</h1>
+        <p>Parking system overview and management</p>
+    </div>
+
+    <div>
+        <button class="refresh" onclick="loadAll()">Refresh</button>
+        <button class="refresh" onclick="downloadReport('bookings')">⬇ Booking CSV</button>
+        <button class="refresh" onclick="downloadReport('users')">⬇ Users CSV</button>
+        <button onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<p id="notice" class="muted">Loading dashboard...</p>
+
+<section class="stat-grid">
+    <div class="stat"><span>Total Parking Slots</span><strong id="totalSlots">—</strong></div>
+    <div class="stat"><span>Available Slots</span><strong id="availableSlots">—</strong></div>
+    <div class="stat"><span>Currently Occupied</span><strong id="occupiedSlots">—</strong></div>
+    <div class="stat"><span>Registered Users</span><strong id="usersCount">—</strong></div>
+    <div class="stat"><span>Active Bookings</span><strong id="activeCount">—</strong></div>
+    <div class="stat"><span>Completed Bookings</span><strong id="completedCount">—</strong></div>
+    <div class="stat"><span>Cancelled Bookings</span><strong id="cancelledCount">—</strong></div>
+</section>
+
+<section class="panel">
+
+    <div class="tabs">
+        <button id="bookingsTab" class="active" onclick="showTab('bookings')">
+            All Bookings
+        </button>
+
+        <button id="usersTab" onclick="showTab('users')">
+            Registered Users
+        </button>
+        <button id="scheduleTab" onclick="showTab('schedule')">
+            Mall / Cinema Schedule
+        </button>
+        <button id="locationsTab" onclick="showTab('locations')">
+            Location Status
+        </button>
+
+    </div>
+
+    <div id="bookingsPanel">
+        <h2>Recent Bookings</h2>
+        <div id="bookingsTable" class="muted">Loading...</div>
+    </div>
+    <div id="schedulePanel" hidden>
+    <h2>Mall / Cinema Schedule</h2>
+
+    <form id="scheduleForm">
+        <label>Select Mall / Cinema</label>
+        <select id="schedulePlace" required>
+            <option value="">Select Place</option>
+        </select>
+
+        <label>Select Date</label>
+        <input type="date" id="scheduleDate" required>
+
+        <label>Status</label>
+        <select id="scheduleStatus" required>
+            <option value="Open">Open</option>
+            <option value="Closed">Closed</option>
+        </select>
+
+        <label>Opening Time</label>
+        <input type="time" id="scheduleOpening">
+
+        <label>Closing Time</label>
+        <input type="time" id="scheduleClosing">
+
+        <button type="submit">Save Schedule</button>
+    </form>
+
+    <h3>Saved Schedules</h3>
+    <div id="scheduleList"></div>
+</div>
+
+    <div id="usersPanel" hidden>
+        <h2>Registered Users</h2>
+        <div id="usersTable" class="muted">Loading...</div>
+    </div>
+    <div id="locationsPanel" hidden>
+        <h2>Mall / Cinema Availability</h2>
+        <p class="muted">Set each location’s status manually. Opening and closing times are displayed as information only.</p>
+        <div id="locationsTable" class="location-settings muted">Loading...</div>
+    </div>
+
+</section>
+</main>
+
+<script src="api.js"></script>
+
+<script>
+function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[ch]));
+}
+
+function showNotice(message, type = 'muted') {
+    const notice = document.getElementById('notice');
+    notice.textContent = message;
+    notice.className = type;
+}
+
+function showTab(tab) {
+   const isBookings = tab === 'bookings';
+    const isUsers = tab === 'users';
+    const isSchedule = tab === 'schedule';
+   const isLocations = tab === 'locations';
+
+   document.getElementById('bookingsPanel').hidden = !isBookings;
+   document.getElementById('usersPanel').hidden = !isUsers;
+   document.getElementById('schedulePanel').hidden = !isSchedule;
+   document.getElementById('locationsPanel').hidden = !isLocations;
+
+   document.getElementById('bookingsTab').classList.toggle('active', isBookings);
+   document.getElementById('usersTab').classList.toggle('active', isUsers);
+   document.getElementById('scheduleTab').classList.toggle('active', isSchedule);
+   document.getElementById('locationsTab').classList.toggle('active', isLocations);
+
+   if (isLocations) loadAdminPlaces();
+}
+
+async function loadAdminPlaces() {
+   const root = document.getElementById('locationsTable');
+   root.textContent = 'Loading...';
+
+   try {
+       const data = await apiRequest('/api/admin/places');
+       root.innerHTML = `
+           <table>
+               <thead><tr><th>Location</th><th>Type</th><th>Status</th><th>Opening time</th><th>Closing time</th><th></th></tr></thead>
+               <tbody>${data.places.map(place => `
+                   <tr data-place-row="${esc(place.id)}">
+                       <td>${esc(place.name)}</td>
+                       <td>${esc(place.type)}</td>
+                       <td><select data-open-status>
+                           <option value="open"${place.is_open ? ' selected' : ''}>Open</option>
+                           <option value="closed"${!place.is_open ? ' selected' : ''}>Closed</option>
+                       </select></td>
+                       <td><input data-opening-time type="time" value="${esc(place.opening_time || '')}"></td>
+                       <td><input data-closing-time type="time" value="${esc(place.closing_time || '')}"></td>
+                       <td><button type="button" data-save-place>Save</button></td>
+                   </tr>
+               `).join('')}</tbody>
+           </table>`;
+
+       root.querySelectorAll('[data-save-place]').forEach(button => {
+           button.addEventListener('click', () => saveAdminPlace(button));
+       });
+   } catch (error) {
+       showNotice(error.message || 'Unable to load location settings.', 'error');
+   }
+}
+
+async function saveAdminPlace(button) {
+   const row = button.closest('[data-place-row]');
+   button.disabled = true;
+
+   try {
+       await apiRequest(`/api/admin/places/${encodeURIComponent(row.dataset.placeRow)}`, {
+           method: 'PUT',
+           body: JSON.stringify({
+               is_open: row.querySelector('[data-open-status]').value === 'open',
+               opening_time: row.querySelector('[data-opening-time]').value,
+               closing_time: row.querySelector('[data-closing-time]').value
+           })
+       });
+       showNotice('Location settings saved.', 'success');
+       await loadAdminPlaces();
+   } catch (error) {
+       showNotice(error.message || 'Unable to save location settings.', 'error');
+   } finally {
+       button.disabled = false;
+   }
+}
+
+async function confirmVehicleExit(bookingId, button) {
+    const confirmed = confirm(
+        `Confirm vehicle exit for booking #${bookingId}?\n\n` +
+        `This will complete the booking and calculate any applicable late fine.`
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = 'Processing...';
+
+    try {
+        const result = await apiRequest(
+            `/api/admin/bookings/${bookingId}/checkout`,
+            { method: 'POST' }
+        );
+
+        let message = `Vehicle exit confirmed for booking #${bookingId}.`;
+
+        if (result.fine_amount !== undefined) {
+            message += ` Fine: ₹${result.fine_amount}.`;
+        } else if (result.booking && result.booking.fine_amount !== undefined) {
+            message += ` Fine: ₹${result.booking.fine_amount}.`;
+        }
+
+        showNotice(message, 'success');
+        await loadAll();
+
+    } catch (e) {
+        showNotice(e.message || 'Unable to confirm vehicle exit.', 'error');
+        button.disabled = false;
+        button.textContent = 'Confirm Exit';
+    }
+}
+
+async function loadAll() {
+    try {
+        const [s, b, u] = await Promise.all([
+            apiRequest('/api/admin/summary'),
+            apiRequest('/api/admin/bookings'),
+            apiRequest('/api/admin/users')
+        ]);
+
+        document.getElementById('totalSlots').textContent = s.total_slots;
+        document.getElementById('availableSlots').textContent = s.available_slots;
+        document.getElementById('occupiedSlots').textContent = s.occupied_slots;
+        document.getElementById('usersCount').textContent = s.users;
+        document.getElementById('activeCount').textContent = s.active_bookings;
+        document.getElementById('completedCount').textContent = s.completed_bookings;
+        document.getElementById('cancelledCount').textContent = s.cancelled_bookings;
+
+        const bookingsTable = document.getElementById('bookingsTable');
+
+        if (!b.bookings.length) {
+            bookingsTable.innerHTML = 'No bookings yet.';
+        } else {
+            bookingsTable.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Phone</th>
+                            <th>Location</th>
+                            <th>Slot</th>
+                            <th>Vehicle</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                            <th>Vehicle Exit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${b.bookings.map(x => `
+                            <tr>
+                                <td>${esc(x.id)}</td>
+                                <td>${esc(x.name)}</td>
+                                <td>${esc(x.phone)}</td>
+                                <td>${esc(x.place_name || 'Legacy booking')}</td>
+                                <td>${esc(x.slot)}</td>
+                                <td>${esc(x.vehicle)}</td>
+                                <td>${esc(x.date)}</td>
+                                <td>${esc(x.time)}</td>
+                                <td>${esc(x.duration)} min</td>
+                                <td><span class="status">${esc(x.status)}</span></td>
+                                <td>
+                                    ${
+                                        x.status === 'Active'
+                                        ? `<button class="exit-btn"
+                                                   onclick="confirmVehicleExit(${Number(x.id)}, this)">
+                                               Confirm Exit
+                                           </button>`
+                                        : `<span class="muted">Not available</span>`
+                                    }
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        const usersTable = document.getElementById('usersTable');
+
+        if (!u.users.length) {
+            usersTable.innerHTML = 'No registered users yet.';
+        } else {
+            usersTable.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Address</th>
+                            <th>Vehicle</th>
+                            <th>Type</th>
+                            <th>Bookings</th>
+                            <th>Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${u.users.map(x => `
+                            <tr>
+                                <td>${esc(x.id)}</td>
+                                <td>${esc(x.name)}</td>
+                                <td>${esc(x.phone)}</td>
+                                <td>${esc(x.address)}</td>
+                                <td>${esc(x.vehicle)}</td>
+                                <td>${esc(x.vehicle_type)}</td>
+                                <td>${esc(x.booking_count)}</td>
+                                <td>${esc(x.created_at)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        showNotice('Dashboard updated successfully.', 'success');
+
+    } catch (e) {
+        showNotice(e.message || 'Unable to load dashboard.', 'error');
+
+        if ((e.message || '').toLowerCase().includes('admin login')) {
+            location.href = 'admin-login.html';
+        }
+    }
+}
+
+function downloadReport(type) {
+    const file = type === 'users' ? 'users.csv' : 'bookings.csv';
+    window.location.href = '/api/admin/export/' + file;
+}
+
+async function logout() {
+    try {
+        await apiRequest('/api/admin/logout', { method: 'POST' });
+        location.href = 'admin-login.html';
+    } catch (e) {
+        showNotice(e.message || 'Logout failed.', 'error');
+    }
+}
+async function loadSchedulePlaces() {
+    try {
+        const places = await apiRequest('/api/places');
+        const select = document.getElementById('schedulePlace');
+
+        select.innerHTML = '<option value="">Select Place</option>';
+
+        places.forEach(place => {
+            const option = document.createElement('option');
+            option.value = place.id;
+            option.textContent = place.name;
+            select.appendChild(option);
+        });
+    } catch (error) {
+        console.error('Failed to load places:', error);
+    }
+}
+loadSchedulePlaces();
+loadAll();
+setInterval(loadAll, 30000);
+</script>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    if (window.lucide) lucide.createIcons();
+});
+</script>
 <script src="theme-toggle.js"></script>
-</body></html>
+
+</body>
+</html>
+```

@@ -8,7 +8,7 @@ import tempfile
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import app as parkease
 
@@ -61,6 +61,75 @@ class LocationBookingTests(unittest.TestCase):
         self.assertEqual(places[0]["car_slots"], 70)
         self.assertEqual(places[0]["bike_slots"], 80)
         self.assertEqual(places[0]["id"], "M1")
+        self.assertTrue(places[0]["is_open"])
+        self.assertIsNone(places[0]["opening_time"])
+        self.assertIsNone(places[0]["closing_time"])
+
+    def test_admin_controls_place_status_and_closed_locations_reject_bookings(self):
+        self.create_user()
+        admin = parkease.app.test_client()
+        self.assertEqual(admin.get("/api/admin/places").status_code, 401)
+        self.assertEqual(
+            admin.post("/api/admin/login", json={
+                "username": "admin",
+                "password": "ParkEase@123",
+            }).status_code,
+            200,
+        )
+
+        updated = admin.put("/api/admin/places/M1", json={
+            "is_open": False,
+            "opening_time": "09:00",
+            "closing_time": "21:30",
+        })
+        self.assertEqual(updated.status_code, 200)
+        self.assertFalse(updated.get_json()["place"]["is_open"])
+        self.assertEqual(updated.get_json()["place"]["opening_time"], "09:00")
+        self.assertEqual(updated.get_json()["place"]["closing_time"], "21:30")
+
+        public_place = next(
+            place for place in self.client.get("/api/places").get_json()["places"]
+            if place["id"] == "M1"
+        )
+        self.assertFalse(public_place["is_open"])
+        self.assertEqual(public_place["opening_time"], "09:00")
+        self.assertEqual(public_place["closing_time"], "21:30")
+        self.assertEqual(
+            self.client.post(
+                "/api/bookings", json=self.booking_payload("M1")
+            ).status_code,
+            409,
+        )
+
+        invalid_hours = admin.put("/api/admin/places/M1", json={
+            "is_open": True,
+            "opening_time": "09:00",
+            "closing_time": "",
+        })
+        self.assertEqual(invalid_hours.status_code, 400)
+        self.assertEqual(
+            admin.put("/api/admin/places/M1", json={
+                "is_open": True,
+                "opening_time": "25:00",
+                "closing_time": "21:30",
+            }).status_code,
+            400,
+        )
+
+        self.assertEqual(
+            admin.put("/api/admin/places/M1", json={
+                "is_open": True,
+                "opening_time": "09:00",
+                "closing_time": "21:30",
+            }).status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.post(
+                "/api/bookings", json=self.booking_payload("M1")
+            ).status_code,
+            201,
+        )
 
     def test_static_routes_only_expose_public_frontend_files(self):
         for path in ("/index.html", "/dashboard.html", "/style.css", "/api.js"):
@@ -92,6 +161,93 @@ class LocationBookingTests(unittest.TestCase):
         data = response.get_json()
         self.assertEqual(data["place"]["id"], "M1")
         self.assertEqual([booking["place_id"] for booking in data["bookings"]], ["M1"])
+
+    def test_availability_endpoint_reports_live_capacity(self):
+        self.create_user()
+        payload = self.booking_payload("M1")
+        booking_response = self.client.post("/api/bookings", json=payload)
+        self.assertEqual(booking_response.status_code, 201)
+
+        response = self.client.get("/api/availability")
+        self.assertEqual(response.status_code, 200)
+        availability = response.get_json()["availability"]
+        m1 = next(place for place in availability if place["id"] == "M1")
+        self.assertEqual(m1["total_slots"], 150)
+        self.assertEqual(m1["occupied_slots"], 1)
+        self.assertEqual(m1["available_slots"], 149)
+
+    def test_booking_rejects_malformed_dates_times_and_non_integer_durations(self):
+        self.create_user()
+        payload = self.booking_payload("M1")
+        invalid_payloads = (
+            {**payload, "date": "2026-2-3"},
+            {**payload, "date": "2026-02-30"},
+            {**payload, "time": "9:30"},
+            {**payload, "time": "24:00"},
+            {**payload, "duration": 60.5},
+            {**payload, "duration": True},
+        )
+
+        for invalid in invalid_payloads:
+            with self.subTest(payload=invalid):
+                response = self.client.post("/api/bookings", json=invalid)
+                self.assertEqual(response.status_code, 400)
+
+        self.assertEqual(
+            self.client.post(
+                "/api/bookings", json={**payload, "duration": 0}
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            self.client.post(
+                "/api/bookings", json={**payload, "duration": 1441}
+            ).status_code,
+            400,
+        )
+
+    def test_overdue_active_booking_keeps_slot_locked_until_admin_checkout(self):
+        self.create_user()
+        payload = self.booking_payload("M1")
+        created = self.client.post("/api/bookings", json=payload)
+        self.assertEqual(created.status_code, 201)
+        booking_id = created.get_json()["booking"]["id"]
+
+        now = datetime.now(timezone.utc)
+        with parkease.db() as connection:
+            connection.execute(
+                "UPDATE bookings SET start_time=?, end_time=? WHERE id=?",
+                (
+                    (now - timedelta(hours=3)).isoformat(),
+                    (now - timedelta(hours=1)).isoformat(),
+                    booking_id,
+                ),
+            )
+
+        next_booking = {
+            **payload,
+            "date": (datetime.now().astimezone() + timedelta(days=2)).strftime("%Y-%m-%d"),
+            "time": (datetime.now().astimezone() + timedelta(hours=2)).strftime("%H:%M"),
+        }
+        self.assertEqual(self.client.post("/api/bookings", json=next_booking).status_code, 409)
+
+        self.assertEqual(
+            self.client.post(
+                "/api/admin/login",
+                json={"username": "admin", "password": "ParkEase@123"},
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.post(f"/api/admin/bookings/{booking_id}/checkout").status_code,
+            200,
+        )
+        self.assertEqual(self.client.post("/api/admin/logout").status_code, 200)
+        self.assertEqual(self.client.post("/api/login", json={
+            "phone": "9876543210",
+            "password": "testpass123",
+        }).status_code, 200)
+        self.assertEqual(self.client.post("/api/bookings", json=next_booking).status_code, 201)
 
     def test_concurrent_overlapping_bookings_only_create_one_reservation(self):
         self.create_user()
@@ -161,6 +317,22 @@ class LocationBookingTests(unittest.TestCase):
 
         environment.update({
             "PARKEASE_SECRET_KEY": "x" * 48,
+            "PARKEASE_ADMIN_USERNAME": "admin",
+            "PARKEASE_ADMIN_PASSWORD": "ParkEase@123",
+        })
+        demo_result = subprocess.run(
+            [sys.executable, "-c", "import app"],
+            cwd=os.path.dirname(parkease.__file__),
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(demo_result.returncode, 0)
+        self.assertIn("PARKEASE_ADMIN_USERNAME", demo_result.stderr)
+        self.assertIn("PARKEASE_ADMIN_PASSWORD", demo_result.stderr)
+
+        environment.update({
             "PARKEASE_ADMIN_USERNAME": "private-admin",
             "PARKEASE_ADMIN_PASSWORD": "long-test-only-password",
         })
@@ -213,12 +385,86 @@ class LocationBookingTests(unittest.TestCase):
         rows = list(csv.DictReader(io.StringIO(response.get_data(as_text=True))))
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["place_name"], "Phoenix Marketcity")
+        self.assertIn("fine_amount", rows[0])
+        self.assertIn("checkout_time", rows[0])
 
         response = self.client.get("/api/admin/export/users.csv")
         self.assertEqual(response.status_code, 200)
         rows = list(csv.DictReader(io.StringIO(response.get_data(as_text=True))))
         self.assertEqual(rows[0]["name"], "Test User")
         self.assertEqual(self.client.get("/api/admin/export/unknown.csv").status_code, 404)
+
+    def test_admin_checkout_calculates_late_fine_and_releases_slot(self):
+        self.create_user()
+        response = self.client.post(
+            "/api/bookings", json=self.booking_payload("M1")
+        )
+        self.assertEqual(response.status_code, 201)
+        booking_id = response.get_json()["booking"]["id"]
+        admin = parkease.app.test_client()
+        self.assertEqual(admin.post("/api/admin/login", json={
+            "username": "admin",
+            "password": "ParkEase@123",
+        }).status_code, 200)
+        self.assertEqual(
+            admin.post(
+                f"/api/admin/bookings/{booking_id}/checkout"
+            ).status_code,
+            409,
+        )
+
+        checked_out = datetime.now(timezone.utc)
+        end_time = checked_out - timedelta(minutes=61)
+        start_time = end_time - timedelta(hours=1)
+        connection = sqlite3.connect(parkease.DB_PATH)
+        try:
+            connection.execute(
+                "UPDATE bookings SET start_time=?, end_time=? WHERE id=?",
+                (start_time.isoformat(), end_time.isoformat(), booking_id),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+
+        slots = self.client.get("/api/slots?place=M1").get_json()["bookings"]
+        self.assertEqual([booking["id"] for booking in slots], [booking_id])
+        self.assertEqual(slots[0]["estimated_fine_amount"], 100)
+        self.assertEqual(
+            self.client.post(
+                "/api/bookings", json=self.booking_payload("M1")
+            ).status_code,
+            409,
+        )
+        self.assertEqual(
+            self.client.post(
+                f"/api/bookings/{booking_id}/cancel"
+            ).status_code,
+            409,
+        )
+
+        checkout = admin.post(
+            f"/api/admin/bookings/{booking_id}/checkout"
+        )
+        self.assertEqual(checkout.status_code, 200)
+        booking = checkout.get_json()["booking"]
+        self.assertEqual(booking["status"], "Completed")
+        self.assertEqual(booking["fine_amount"], 100)
+        self.assertIsNotNone(booking["checkout_time"])
+        self.assertEqual(
+            admin.post(
+                f"/api/admin/bookings/{booking_id}/checkout"
+            ).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.get("/api/slots?place=M1").get_json()["bookings"], []
+        )
+        self.assertEqual(
+            self.client.post(
+                "/api/bookings", json=self.booking_payload("M1")
+            ).status_code,
+            201,
+        )
 
     def test_profile_update_booking_notifications_and_cancellation(self):
         self.create_user()
@@ -292,7 +538,10 @@ class LocationBookingTests(unittest.TestCase):
             row = connection.execute("SELECT slot,place_id FROM bookings").fetchone()
         finally:
             connection.close()
-        self.assertTrue({"place_id", "place_type", "place_name", "place_address"} <= columns)
+        self.assertTrue({
+            "place_id", "place_type", "place_name", "place_address",
+            "checkout_time", "fine_amount",
+        } <= columns)
         self.assertEqual(row, ("C1", None))
 
 

@@ -1,0 +1,21 @@
+ParkEase Late Parking Fine Feature
+==================================
+
+Rules
+- Grace period: 5 minutes after the booked end time.
+- After grace, charge Rs 50 for each started 30-minute block.
+- Fine is calculated on the Flask backend using server UTC time when the user records vehicle checkout.
+- Users can see checkout records, fine amount, late minutes after grace, and payment status under My Bookings > Fine History.
+- Admin can mark a pending fine as paid from the Admin Dashboard only after confirming payment was actually received.
+
+How to use
+1. Run: pip install -r requirements.txt
+2. Run: python app.py
+3. Sign in and open My Bookings.
+4. When the vehicle has actually exited, click "Vehicle Exited / Checkout". The server records the checkout time and calculates the fine.
+5. Admin signs in to Admin Dashboard and uses "Mark Paid" for a pending fine after payment has been received.
+
+Important
+- This project does not collect online payments. "Mark Paid" is a manual admin status update.
+- Fine is based on the time the checkout action reaches the server, not a client-supplied timestamp.
+- Existing SQLite databases are migrated automatically when init_db() runs.

@@ -43,9 +43,49 @@ html,body{background:#0b0b0d!important;background-image:none!important;color:#f5
 <div class="footer-note"><span>✦</span><div><b>Quick tip:</b> Cinema visitors can choose a show-time when booking. Slot availability depends on the selected location, vehicle type, and booking time.</div></div>
 </main><script src="api.js"></script><script>
 let allPlaces=[],filter='All';
-async function load(){const root=document.getElementById('places');try{const data=await apiRequest('/api/places');allPlaces=Array.isArray(data.places)?data.places:[];document.getElementById('all-count').textContent=allPlaces.length;render()}catch(e){root.innerHTML='<div class="empty">We could not load locations right now. Please check that ParkEase is running and refresh this page.</div>'}}
+async function load(){const root=document.getElementById('places');try{const data=await apiRequest('/api/places');allPlaces=Array.isArray(data.places)?data.places:[];allPlaces.sort((a,b)=>Number(b.is_open)-Number(a.is_open));document.getElementById('all-count').textContent=allPlaces.length;render()}catch(e){root.innerHTML='<div class="empty">We could not load locations right now. Please check that ParkEase is running and refresh this page.</div>'}}
 function showType(t,btn){filter=t;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b===btn));render()}
-function render(){const root=document.getElementById('places');root.replaceChildren();const list=allPlaces.filter(p=>filter==='All'||p.type===filter);if(!list.length){root.innerHTML='<div class="empty">No locations found in this category.</div>';return}list.forEach((p,index)=>{const cinema=p.type==='Cinema';const card=document.createElement('article');card.className='place-card'+(cinema?' cinema':'');const art=document.createElement('div');art.className='card-art';art.innerHTML=`<div class="card-top"><span class="type-pill"><i></i>${cinema?'CINEMA HALL':'SHOPPING MALL'}</span></div><div class="card-emoji">${cinema?'<i data-lucide="clapperboard"></i>':'<i data-lucide="shopping-bag"></i>'}</div><div class="card-number">CHENNAI · ${(index+1).toString().padStart(2,'0')}</div>`;const body=document.createElement('div');body.className='card-body';const title=document.createElement('h3');title.textContent=p.name;const address=document.createElement('div');address.className='address';address.innerHTML='<span class="pin">⌖</span><span></span>';address.querySelector('span:last-child').textContent=p.address;const slots=document.createElement('div');slots.className='slot-row';slots.innerHTML=`<div class="slot-chip"><span><i data-lucide="car-front"></i></span><div><b>${p.car_slots}</b><br>Car slots</div></div><div class="slot-chip"><span><i data-lucide="bike"></i></span><div><b>${p.bike_slots}</b><br>Bike slots</div></div>`;const button=document.createElement('button');button.className='choose-btn';button.innerHTML='Choose parking <span>→</span>';button.onclick=()=>location.href='dashboard.html?place='+encodeURIComponent(p.id);body.append(title,address,slots,button);card.append(art,body);root.appendChild(card)})}
+function render(){
+ const root=document.getElementById('places');
+ root.replaceChildren();
+ const list=allPlaces.filter(p=>filter==='All'||p.type===filter);
+ if(!list.length){root.innerHTML='<div class="empty">No locations found in this category.</div>';return}
+ list.forEach((p,index)=>{
+  const cinema=p.type==='Cinema';
+  const card=document.createElement('article');
+  card.className='place-card'+(cinema?' cinema':'')+(!p.is_open?' closed':'');
+  const art=document.createElement('div');
+  art.className='card-art';
+  art.innerHTML=`<div class="card-top"><span class="type-pill"><i></i>${cinema?'CINEMA HALL':'SHOPPING MALL'}</span></div><div class="card-emoji">${cinema?'<i data-lucide="clapperboard"></i>':'<i data-lucide="shopping-bag"></i>'}</div><div class="card-number">CHENNAI · ${(index+1).toString().padStart(2,'0')}</div>`;
+  const body=document.createElement('div');
+  body.className='card-body';
+  const title=document.createElement('h3');
+  title.textContent=p.name;
+  const address=document.createElement('div');
+  address.className='address';
+  address.innerHTML='<span class="pin">⌖</span><span></span>';
+  address.querySelector('span:last-child').textContent=p.address;
+  const availability=document.createElement('div');
+  availability.textContent=p.is_open?'Open':'Closed';
+  availability.style.cssText=`display:inline-block;margin-top:12px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;color:${p.is_open?'#b8f5d0':'#ffb4b4'};background:${p.is_open?'#153b2a':'#472424'}`;
+  const hours=document.createElement('div');
+  hours.textContent=p.opening_time&&p.closing_time?`Hours: ${p.opening_time} - ${p.closing_time}`:'Hours not set';
+  hours.style.cssText='margin-top:7px;color:#aebbd4;font-size:12px';
+  const slots=document.createElement('div');
+  slots.className='slot-row';
+  slots.innerHTML=`<div class="slot-chip"><span><i data-lucide="car-front"></i></span><div><b>${p.car_slots}</b><br>Car slots</div></div><div class="slot-chip"><span><i data-lucide="bike"></i></span><div><b>${p.bike_slots}</b><br>Bike slots</div></div>`;
+  const button=document.createElement('button');
+  button.className='choose-btn';
+  button.disabled=!p.is_open;
+  button.textContent=p.is_open?'Choose parking →':'Currently closed';
+  if(!p.is_open)button.style.cssText='opacity:.55;cursor:not-allowed';
+  button.onclick=()=>location.href='dashboard.html?place='+encodeURIComponent(p.id);
+  body.append(title,address,availability,hours,slots,button);
+  card.append(art,body);
+  root.appendChild(card);
+ });
+ if(window.lucide)lucide.createIcons();
+}
 load();
 </script><script src="https://unpkg.com/lucide@latest"></script>
 <script>document.addEventListener("DOMContentLoaded", function(){ if(window.lucide) lucide.createIcons(); });</script>

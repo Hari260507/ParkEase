@@ -26,6 +26,7 @@
 - Profile update
 - SQLite database (`parkease.db`) created automatically
 - 11 Chennai locations, each with 70 car slots and 80 bike slots
+- Admin-managed Open/Closed status and opening/closing times for each location; closed locations cannot be booked
 - Overlapping-time booking prevention per location and slot on the server
 - My bookings, cancellation, completed booking history
 - Demo notification records stored in the database under SMS History
@@ -42,6 +43,7 @@
 - Demo username: admin
 - Demo password: ParkEase@123
 - Admin dashboard shows slot totals, users, bookings, and booking statuses.
+- Open **Location Status** to manually set each mall/cinema as Open or Closed and save its displayed opening/closing times. Times are informational; status does not change automatically.
 - These demo credentials are for local college testing only. Before deployment, set PARKEASE_ADMIN_USERNAME and PARKEASE_ADMIN_PASSWORD environment variables to private values.
 
 

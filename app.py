@@ -105,31 +105,71 @@ def init_db():
           date TEXT NOT NULL, time TEXT NOT NULL, duration INTEGER NOT NULL,
           start_time TEXT NOT NULL, end_time TEXT NOT NULL, created_at TEXT NOT NULL,
           status TEXT NOT NULL DEFAULT 'Active', place_id TEXT, place_type TEXT,
+          checkout_time TEXT, fine_amount INTEGER NOT NULL DEFAULT 0,
           place_name TEXT, place_address TEXT
         );
         CREATE TABLE IF NOT EXISTS sms_history (
           id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id),
           phone TEXT NOT NULL, message TEXT NOT NULL, type TEXT NOT NULL, created_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS place_settings (
+          place_id TEXT PRIMARY KEY,
+          is_open INTEGER NOT NULL DEFAULT 1 CHECK (is_open IN (0, 1)),
+          opening_time TEXT,
+          closing_time TEXT
+        );
         """)
         columns = {row["name"] for row in c.execute("PRAGMA table_info(bookings)")}
-        for column in ("place_id", "place_type", "place_name", "place_address"):
+        for column in (
+            "place_id", "place_type", "checkout_time", "fine_amount",
+            "place_name", "place_address",
+        ):
             if column not in columns:
-                c.execute(f"ALTER TABLE bookings ADD COLUMN {column} TEXT")
+                column_type = "INTEGER NOT NULL DEFAULT 0" if column == "fine_amount" else "TEXT"
+                c.execute(f"ALTER TABLE bookings ADD COLUMN {column} {column_type}")
         c.execute("CREATE INDEX IF NOT EXISTS idx_bookings_place_slot_time ON bookings(place_id, slot, start_time, end_time)")
         c.execute("CREATE INDEX IF NOT EXISTS idx_bookings_slot_time ON bookings(slot, start_time, end_time)")
+        c.executemany(
+            "INSERT OR IGNORE INTO place_settings(place_id) VALUES(?)",
+            [(place["id"],) for place in PLACES],
+        )
+
+init_db()
 
 def now_iso():
     return datetime.now(timezone.utc).isoformat()
+
+def estimated_fine_amount(end_time, at_time=None):
+    end = datetime.fromisoformat(end_time)
+    if end.tzinfo is None:
+        end = end.astimezone(timezone.utc)
+    current = at_time or datetime.now(timezone.utc)
+    late_seconds = int((current - end).total_seconds())
+    return 0 if late_seconds <= 0 else ((late_seconds + 3599) // 3600) * 50
 
 def user_dict(row):
     return {"id": row["id"], "name": row["name"], "address": row["address"],
             "vehicle": row["vehicle"], "type": row["vehicle_type"], "phone": row["phone"]}
 
 def booking_dict(row):
-    return {k: row[k] for k in ["id","slot","name","phone","vehicle","date","time","duration",
-                                 "start_time","end_time","created_at","status","place_id",
-                                 "place_type","place_name","place_address"]}
+    booking = {k: row[k] for k in ["id","slot","name","phone","vehicle","date","time","duration",
+                                   "start_time","end_time","created_at","status","place_id",
+                                   "place_type","place_name","place_address","checkout_time",
+                                   "fine_amount"]}
+    booking["estimated_fine_amount"] = (
+        estimated_fine_amount(row["end_time"])
+        if row["status"] == "Active" else row["fine_amount"]
+    )
+    return booking
+
+def booking_overlap_exists(conn, place_id, slot, start_iso, end_iso):
+    return conn.execute(
+        """SELECT 1 FROM bookings
+            WHERE place_id=? AND slot=? AND status='Active'
+              AND ((start_time < ? AND end_time > ?) OR end_time <= ?)
+            LIMIT 1""",
+        (place_id, slot, end_iso, start_iso, now_iso()),
+    ).fetchone() is not None
 
 def login_required(fn):
     @wraps(fn)
@@ -153,8 +193,57 @@ def home():
 
 @app.get("/api/places")
 def places():
-    return jsonify(places=[{**place, "car_slots": len(CAR_SLOTS), "bike_slots": len(BIKE_SLOTS)}
-                           for place in PLACES])
+    with db() as c:
+        settings = {
+            row["place_id"]: row
+            for row in c.execute("SELECT * FROM place_settings").fetchall()
+        }
+    return jsonify(places=[
+        {
+            **place,
+            "is_open": bool(settings[place["id"]]["is_open"]),
+            "opening_time": settings[place["id"]]["opening_time"],
+            "closing_time": settings[place["id"]]["closing_time"],
+            "car_slots": len(CAR_SLOTS),
+            "bike_slots": len(BIKE_SLOTS),
+        }
+        for place in PLACES
+    ])
+
+@app.get("/api/availability")
+def availability():
+    now = now_iso()
+    with db() as c:
+        settings = {row["place_id"]: row for row in c.execute("SELECT * FROM place_settings").fetchall()}
+        occupied_by_place = {}
+        for place in PLACES:
+            occupied = c.execute(
+                """SELECT DISTINCT slot FROM bookings
+                   WHERE place_id=? AND status='Active'""",
+                (place["id"],),
+            ).fetchall()
+            occupied_by_place[place["id"]] = {row["slot"] for row in occupied}
+
+    availability_data = []
+    for place in PLACES:
+        row = settings.get(place["id"])
+        occupied_slots = occupied_by_place.get(place["id"], set())
+        total_slots = TOTAL_SLOTS_PER_PLACE
+        availability_data.append({
+            "id": place["id"],
+            "name": place["name"],
+            "type": place["type"],
+            "address": place["address"],
+            "is_open": bool(row["is_open"]) if row is not None else True,
+            "opening_time": row["opening_time"] if row is not None else None,
+            "closing_time": row["closing_time"] if row is not None else None,
+            "total_slots": total_slots,
+            "occupied_slots": len(occupied_slots),
+            "available_slots": max(0, total_slots - len(occupied_slots)),
+            "car_slots": len(CAR_SLOTS),
+            "bike_slots": len(BIKE_SLOTS),
+        })
+    return jsonify(availability=availability_data)
 
 @app.get("/<path:path>")
 def static_pages(path):
@@ -240,12 +329,10 @@ def slots():
     place = PLACE_BY_ID.get(place_id)
     if not place:
         return jsonify(error="Select a valid parking location."), 400
-    now = now_iso()
     with db() as c:
-        c.execute("UPDATE bookings SET status='Completed' WHERE status='Active' AND end_time<=?", (now,))
         rows = c.execute("""SELECT * FROM bookings
-            WHERE place_id=? AND status='Active' AND end_time>? ORDER BY start_time""",
-                         (place_id, now)).fetchall()
+            WHERE place_id=? AND status='Active' ORDER BY start_time""",
+                         (place_id,)).fetchall()
     return jsonify(bookings=[booking_dict(r) for r in rows],
                    floors={str(f): {kind: values for kind, values in data.items()} for f, data in FLOORS.items()},
                    place=place, total_slots=TOTAL_SLOTS_PER_PLACE,
@@ -255,7 +342,6 @@ def slots():
 @login_required
 def bookings():
     with db() as c:
-        c.execute("UPDATE bookings SET status='Completed' WHERE status='Active' AND end_time<=?", (now_iso(),))
         rows = c.execute("SELECT * FROM bookings WHERE user_id=? ORDER BY created_at DESC", (session["user_id"],)).fetchall()
     return jsonify(bookings=[booking_dict(r) for r in rows])
 
@@ -268,10 +354,20 @@ def create_booking():
     place = PLACE_BY_ID.get(place_id)
     requested_vehicle_type = str(d.get("vehicle_type","")).strip().title()
     vehicle = str(d.get("vehicle","")).strip().upper()
-    date, time = str(d.get("date","")), str(d.get("time",""))
+    date = str(d.get("date","")).strip()
+    time = str(d.get("time","")).strip()
+    duration_value = d.get("duration", 0)
     try:
-        duration = int(d.get("duration",0))
-        start = datetime.fromisoformat(date + "T" + time).astimezone()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            raise ValueError
+        if not re.fullmatch(r"\d{2}:\d{2}", time):
+            raise ValueError
+        if isinstance(duration_value, bool) or not re.fullmatch(
+            r"\d+", str(duration_value)
+        ):
+            raise ValueError
+        start = datetime.strptime(f"{date}T{time}", "%Y-%m-%dT%H:%M").astimezone()
+        duration = int(duration_value)
     except (ValueError, TypeError):
         return jsonify(error="Enter a valid date, time and duration."), 400
     if slot not in VALID_SLOTS:
@@ -291,15 +387,17 @@ def create_booking():
         user = c.execute("SELECT * FROM users WHERE id=?", (session["user_id"],)).fetchone()
         if not user:
             return jsonify(error="Please login again."), 401
+        place_status = c.execute(
+            "SELECT is_open FROM place_settings WHERE place_id=?", (place_id,)
+        ).fetchone()
+        if not place_status or not place_status["is_open"]:
+            return jsonify(error="This location is currently closed and is not accepting bookings."), 409
         vtype = requested_vehicle_type or user["vehicle_type"].title()
         if vtype not in ("Car", "Bike"):
             return jsonify(error="Vehicle type must be Car or Bike."), 400
         if (vtype == "Car" and slot not in CAR_SLOTS) or (vtype == "Bike" and slot not in BIKE_SLOTS):
             return jsonify(error="Please select a valid slot for your vehicle type."), 400
-        c.execute("UPDATE bookings SET status='Completed' WHERE status='Active' AND end_time<=?", (now_iso(),))
-        overlap = c.execute("""SELECT id FROM bookings WHERE place_id=? AND slot=? AND status='Active'
-            AND start_time < ? AND end_time > ?""", (place_id,slot,end_iso,start_iso)).fetchone()
-        if overlap:
+        if booking_overlap_exists(c, place_id, slot, start_iso, end_iso):
             return jsonify(error="Sorry! This slot is already booked for that time."), 409
         cur = c.execute("""INSERT INTO bookings(
             user_id,slot,name,phone,vehicle,date,time,duration,start_time,end_time,created_at,status,
@@ -318,10 +416,12 @@ def create_booking():
 @login_required
 def cancel_booking(booking_id):
     with db() as c:
-        cur = c.execute("UPDATE bookings SET status='Cancelled' WHERE id=? AND user_id=? AND status='Active'",
-                        (booking_id,session["user_id"]))
+        current_time = now_iso()
+        cur = c.execute("""UPDATE bookings SET status='Cancelled'
+            WHERE id=? AND user_id=? AND status='Active' AND end_time>?""",
+                        (booking_id,session["user_id"],current_time))
         if cur.rowcount == 0:
-            return jsonify(error="Active booking not found."), 404
+            return jsonify(error="Only bookings that have not expired can be cancelled."), 409
         row = c.execute("SELECT * FROM bookings WHERE id=?", (booking_id,)).fetchone()
     return jsonify(booking=booking_dict(row))
 
@@ -358,20 +458,80 @@ def admin_logout():
     session.clear()
     return jsonify(message="Admin logged out.")
 
+@app.get("/api/admin/places")
+@admin_required
+def admin_places():
+    with db() as c:
+        settings = {
+            row["place_id"]: row
+            for row in c.execute("SELECT * FROM place_settings").fetchall()
+        }
+    return jsonify(places=[
+        {
+            **place,
+            "is_open": bool(settings[place["id"]]["is_open"]),
+            "opening_time": settings[place["id"]]["opening_time"],
+            "closing_time": settings[place["id"]]["closing_time"],
+        }
+        for place in PLACES
+    ])
+
+@app.put("/api/admin/places/<place_id>")
+@admin_required
+def update_admin_place(place_id):
+    place_id = place_id.strip().upper()
+    if place_id not in PLACE_BY_ID:
+        return jsonify(error="Select a valid parking location."), 404
+
+    data = request.get_json(silent=True) or {}
+    is_open = data.get("is_open")
+    opening_time = data.get("opening_time", "")
+    closing_time = data.get("closing_time", "")
+    time_pattern = r"(?:[01]\d|2[0-3]):[0-5]\d"
+    if not isinstance(is_open, bool):
+        return jsonify(error="Choose whether this location is open or closed."), 400
+    if not isinstance(opening_time, str) or not isinstance(closing_time, str):
+        return jsonify(error="Enter valid opening and closing times."), 400
+    opening_time = opening_time.strip() or None
+    closing_time = closing_time.strip() or None
+    if (opening_time is None) != (closing_time is None):
+        return jsonify(error="Enter both opening and closing times, or leave both blank."), 400
+    if opening_time is not None and (
+        not re.fullmatch(time_pattern, opening_time)
+        or not re.fullmatch(time_pattern, closing_time)
+    ):
+        return jsonify(error="Enter valid opening and closing times."), 400
+
+    with db() as c:
+        c.execute(
+            """UPDATE place_settings
+            SET is_open=?, opening_time=?, closing_time=?
+            WHERE place_id=?""",
+            (int(is_open), opening_time, closing_time, place_id),
+        )
+        row = c.execute(
+            "SELECT * FROM place_settings WHERE place_id=?", (place_id,)
+        ).fetchone()
+    return jsonify(place={
+        **PLACE_BY_ID[place_id],
+        "is_open": bool(row["is_open"]),
+        "opening_time": row["opening_time"],
+        "closing_time": row["closing_time"],
+    })
+
 @app.get("/api/admin/summary")
 @admin_required
 def admin_summary():
     current_time = now_iso()
     with db() as c:
-        c.execute("UPDATE bookings SET status='Completed' WHERE status='Active' AND end_time<=?", (current_time,))
         users_count = c.execute("SELECT COUNT(*) FROM users").fetchone()[0]
         active_count = c.execute("SELECT COUNT(*) FROM bookings WHERE status='Active'").fetchone()[0]
         completed_count = c.execute("SELECT COUNT(*) FROM bookings WHERE status='Completed'").fetchone()[0]
         cancelled_count = c.execute("SELECT COUNT(*) FROM bookings WHERE status='Cancelled'").fetchone()[0]
         occupied_count = c.execute("""SELECT COUNT(*) FROM (
             SELECT DISTINCT place_id, slot FROM bookings
-            WHERE status='Active' AND place_id IS NOT NULL AND start_time<=? AND end_time>?)""",
-            (current_time,current_time)).fetchone()[0]
+            WHERE status='Active' AND place_id IS NOT NULL AND start_time<=?)""",
+            (current_time,)).fetchone()[0]
         total_slots = TOTAL_SLOTS_PER_PLACE * len(PLACES)
     return jsonify(users=users_count, active_bookings=active_count, completed_bookings=completed_count,
                    cancelled_bookings=cancelled_count, occupied_slots=occupied_count,
@@ -382,10 +542,42 @@ def admin_summary():
 @admin_required
 def admin_bookings():
     with db() as c:
-        c.execute("UPDATE bookings SET status='Completed' WHERE status='Active' AND end_time<=?", (now_iso(),))
         rows = c.execute("""SELECT b.*, u.address AS user_address FROM bookings b
             JOIN users u ON u.id=b.user_id ORDER BY b.created_at DESC LIMIT 200""").fetchall()
-    return jsonify(bookings=[dict(r) for r in rows])
+    return jsonify(bookings=[
+        {**dict(row), "estimated_fine_amount": (
+            estimated_fine_amount(row["end_time"])
+            if row["status"] == "Active" else row["fine_amount"]
+        )}
+        for row in rows
+    ])
+
+@app.post("/api/admin/bookings/<int:booking_id>/checkout")
+@admin_required
+def admin_checkout_booking(booking_id):
+    checked_out_at = datetime.now(timezone.utc)
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        booking = c.execute(
+            "SELECT * FROM bookings WHERE id=? AND status='Active'", (booking_id,)
+        ).fetchone()
+        if not booking:
+            return jsonify(error="Active booking not found."), 404
+        start_time = datetime.fromisoformat(booking["start_time"])
+        if start_time.tzinfo is None:
+            start_time = start_time.astimezone(timezone.utc)
+        if start_time > checked_out_at:
+            return jsonify(error="A booking cannot be checked out before it starts."), 409
+        fine_amount = estimated_fine_amount(booking["end_time"], checked_out_at)
+        c.execute(
+            """UPDATE bookings SET status='Completed', checkout_time=?, fine_amount=?
+            WHERE id=? AND status='Active'""",
+            (checked_out_at.isoformat(), fine_amount, booking_id),
+        )
+        completed_booking = c.execute(
+            "SELECT * FROM bookings WHERE id=?", (booking_id,)
+        ).fetchone()
+    return jsonify(booking=booking_dict(completed_booking))
 
 @app.get("/api/admin/users")
 @admin_required
@@ -405,9 +597,9 @@ def admin_export(report):
     report = report[:-4]
     if report == "bookings":
         headers = ["id", "name", "phone", "place_name", "place_address", "slot", "vehicle",
-                   "date", "time", "duration", "status", "created_at"]
+                   "date", "time", "duration", "status", "checkout_time", "fine_amount", "created_at"]
         query = """SELECT id,name,phone,place_name,place_address,slot,vehicle,date,time,
-            duration,status,created_at FROM bookings ORDER BY created_at DESC"""
+            duration,status,checkout_time,fine_amount,created_at FROM bookings ORDER BY created_at DESC"""
     elif report == "users":
         headers = ["id", "name", "phone", "address", "vehicle", "vehicle_type",
                    "booking_count", "created_at"]
@@ -433,7 +625,8 @@ def admin_export(report):
     return Response(output.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": f"attachment; filename=parkease-{report}.csv"})
 
+init_db()
+
 if __name__ == "__main__":
-    init_db()
     print("ParkEase backend running at http://127.0.0.1:5000")
     app.run(debug=not IS_PRODUCTION)

@@ -146,6 +146,35 @@
             margin-top: 30px;
         }
 
+        .home-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 26px;
+            max-width: 560px;
+        }
+
+        .home-metric {
+            padding: 16px 18px;
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            border-radius: 14px;
+            background: rgba(14, 20, 35, 0.9);
+            box-shadow: inset 0 0 18px rgba(212, 175, 55, 0.04);
+        }
+
+        .home-metric strong {
+            display: block;
+            font-size: 20px;
+            color: #f5e7ad;
+        }
+
+        .home-metric small {
+            font-size: 11px;
+            color: #b4bed3;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
         .home-primary-btn,
         .home-secondary-btn {
             display: inline-flex;
@@ -571,6 +600,11 @@
                 font-size: 14px;
             }
 
+            .home-metrics {
+                grid-template-columns: 1fr;
+                max-width: 100%;
+            }
+
             .home-primary-btn,
             .home-secondary-btn {
                 padding: 13px 16px;
@@ -697,21 +731,36 @@
             </h1>
 
             <p class="home-hero-description">
-                Welcome to ParkEase! Find available parking slots,
-                book your preferred slot, manage your bookings and
-                save time with a simple parking management experience.
+                ParkEase helps you find open parking instantly, reserve a safe slot in seconds,
+                and manage your booking with zero confusion. From malls to cinema halls,
+                your next parking spot is just a few taps away.
             </p>
 
             <div class="home-hero-buttons">
 
                 <a href="login.html" class="home-primary-btn">
-                    Get Started &nbsp; →
+                    Book a Spot &nbsp; →
                 </a>
 
                 <a href="#features" class="home-secondary-btn">
                     Explore Features
                 </a>
 
+            </div>
+
+            <div class="home-metrics" aria-label="ParkEase metrics">
+                <div class="home-metric">
+                    <strong>11</strong>
+                    <small>Locations</small>
+                </div>
+                <div class="home-metric">
+                    <strong>150</strong>
+                    <small>Slots</small>
+                </div>
+                <div class="home-metric">
+                    <strong>24/7</strong>
+                    <small>Booking</small>
+                </div>
             </div>
 
         </div>
@@ -879,6 +928,57 @@
                 <p>
                     Select your parking date, start time and
                     duration to organise your parking schedule.
+                </p>
+            </div>
+
+            <div class="home-card">
+                <div class="home-card-icon"><i data-lucide="receipt"></i></div>
+
+                <h3>Late Return Fine</h3>
+
+                <p>
+                    See an estimated late fine while your booking is active.
+                    Admin checkout records the return time and calculates
+                    ₹50 for each started hour after the booked end time.
+                </p>
+            </div>
+
+
+            <div class="home-card">
+                <div class="home-card-icon"><i data-lucide="shield-check"></i></div>
+
+                <h3>Admin Confirmation</h3>
+
+                <p>
+                    Once the customer clicks checkout, the admin must confirm
+                    the vehicle has left the slot before the parking slot is
+                    released and becomes available again.
+                </p>
+            </div>
+
+
+            <div class="home-card">
+                <div class="home-card-icon"><i data-lucide="bell-ring"></i></div>
+
+                <h3>Smart Alerts</h3>
+
+                <p>
+                    The system sends reminders when a booking is about to end,
+                    overdue warnings after time expiry, and notifications when
+                    a booking is completed.
+                </p>
+            </div>
+
+
+            <div class="home-card">
+                <div class="home-card-icon"><i data-lucide="lock"></i></div>
+
+                <h3>Double Booking Protection</h3>
+
+                <p>
+                    Server-side validation prevents two active bookings from
+                    being created for the same slot at the same time, keeping
+                    slot ownership accurate and reliable.
                 </p>
             </div>
 
@@ -1092,7 +1192,6 @@
 
                 <div class="home-future-item">
                     <div class="home-future-icon">📡</div>
-
                     <div>
                         <strong>Real-Time Parking Sensors</strong>
 

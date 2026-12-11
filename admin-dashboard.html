@@ -14,6 +14,8 @@
  table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;padding:11px;border-bottom:1px solid #29344d;font-size:13px}th{color:#f5e7ad}
  .tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{padding:9px 14px;border-radius:8px;border:1px solid #34415b;background:#17243a;color:#fff;cursor:pointer}.tabs button.active{background:#d4af37}
  .status{padding:4px 8px;border-radius:6px;background:#23334b}.muted{color:#aab6cc}.error{color:#fca5a5}
+ .place-settings input,.place-settings select{min-width:110px;padding:8px;border:1px solid #34415b;border-radius:7px;background:#111a2d;color:#eef2ff}
+ .place-settings button{padding:8px 12px;border:0;border-radius:7px;background:#d4af37;color:#fff;cursor:pointer}
  @media(max-width:600px){.admin-wrap{padding:10px}.stat strong{font-size:24px}}
 </style><link rel="stylesheet" href="luxury-black-gold.css">
 <link rel="stylesheet" href="theme-toggle.css">
@@ -30,23 +32,38 @@
 <div class="stat"><span>Completed Bookings</span><strong id="completedCount">—</strong></div>
 <div class="stat"><span>Cancelled Bookings</span><strong id="cancelledCount">—</strong></div>
 </section>
-<section class="panel"><div class="tabs"><button id="bookingsTab" class="active" onclick="showTab('bookings')">All Bookings</button><button id="usersTab" onclick="showTab('users')">Registered Users</button></div>
+<section class="panel"><div class="tabs"><button id="bookingsTab" class="active" onclick="showTab('bookings')">All Bookings</button><button id="usersTab" onclick="showTab('users')">Registered Users</button><button id="placesTab" onclick="showTab('places')">Location Status</button></div>
 <div id="bookingsPanel"><h2>Recent Bookings</h2><div id="bookingsTable" class="muted">Loading...</div></div>
-<div id="usersPanel" hidden><h2>Registered Users</h2><div id="usersTable" class="muted">Loading...</div></div></section>
+<div id="usersPanel" hidden><h2>Registered Users</h2><div id="usersTable" class="muted">Loading...</div></div>
+<div id="placesPanel" hidden><h2>Mall / Cinema Availability</h2><p class="muted">Set each location’s status manually. Opening and closing times are displayed as information only.</p><div id="placesTable" class="place-settings muted">Loading...</div></div></section>
 </main>
 <script src="api.js"></script><script>
 function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-function showTab(tab){const isBookings=tab==='bookings';document.getElementById('bookingsPanel').hidden=!isBookings;document.getElementById('usersPanel').hidden=isBookings;document.getElementById('bookingsTab').classList.toggle('active',isBookings);document.getElementById('usersTab').classList.toggle('active',!isBookings);}
+function showTab(tab){const isBookings=tab==='bookings',isUsers=tab==='users',isPlaces=tab==='places';document.getElementById('bookingsPanel').hidden=!isBookings;document.getElementById('usersPanel').hidden=!isUsers;document.getElementById('placesPanel').hidden=!isPlaces;document.getElementById('bookingsTab').classList.toggle('active',isBookings);document.getElementById('usersTab').classList.toggle('active',isUsers);document.getElementById('placesTab').classList.toggle('active',isPlaces);if(isPlaces)loadPlaces();}
+async function loadPlaces(){const root=document.getElementById('placesTable');root.textContent='Loading...';try{const data=await apiRequest('/api/admin/places');root.innerHTML='<table><thead><tr><th>Location</th><th>Type</th><th>Status</th><th>Opening time</th><th>Closing time</th><th></th></tr></thead><tbody>'+data.places.map(place=>`<tr data-place-row="${esc(place.id)}"><td>${esc(place.name)}</td><td>${esc(place.type)}</td><td><select data-open-status><option value="open"${place.is_open?' selected':''}>Open</option><option value="closed"${!place.is_open?' selected':''}>Closed</option></select></td><td><input data-opening-time type="time" value="${esc(place.opening_time||'')}"></td><td><input data-closing-time type="time" value="${esc(place.closing_time||'')}"></td><td><button type="button" data-save-place>Save</button></td></tr>`).join('')+'</tbody></table>';root.querySelectorAll('[data-save-place]').forEach(button=>button.addEventListener('click',()=>savePlace(button)));}catch(e){root.textContent=e.message;document.getElementById('notice').className='error';if(e.message.toLowerCase().includes('admin login'))location.href='admin-login.html';}}
+async function savePlace(button){const row=button.closest('[data-place-row]');button.disabled=true;try{await apiRequest('/api/admin/places/'+encodeURIComponent(row.dataset.placeRow),{method:'PUT',body:JSON.stringify({is_open:row.querySelector('[data-open-status]').value==='open',opening_time:row.querySelector('[data-opening-time]').value,closing_time:row.querySelector('[data-closing-time]').value})});document.getElementById('notice').textContent='Location settings saved.';document.getElementById('notice').className='muted';await loadPlaces();}catch(e){document.getElementById('notice').textContent=e.message;document.getElementById('notice').className='error';}finally{button.disabled=false;}}
 async function loadAll(){
  try{
   const [s,b,u]=await Promise.all([apiRequest('/api/admin/summary'),apiRequest('/api/admin/bookings'),apiRequest('/api/admin/users')]);
   document.getElementById('totalSlots').textContent=s.total_slots;document.getElementById('availableSlots').textContent=s.available_slots;document.getElementById('occupiedSlots').textContent=s.occupied_slots;document.getElementById('usersCount').textContent=s.users;document.getElementById('activeCount').textContent=s.active_bookings;document.getElementById('completedCount').textContent=s.completed_bookings;document.getElementById('cancelledCount').textContent=s.cancelled_bookings;
-  if(!b.bookings.length) document.getElementById('bookingsTable').innerHTML='No bookings yet.'; else document.getElementById('bookingsTable').innerHTML='<table><thead><tr><th>ID</th><th>User</th><th>Phone</th><th>Location</th><th>Slot</th><th>Vehicle</th><th>Date</th><th>Time</th><th>Duration</th><th>Status</th></tr></thead><tbody>'+b.bookings.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.place_name||'Legacy booking')}</td><td>${esc(x.slot)}</td><td>${esc(x.vehicle)}</td><td>${esc(x.date)}</td><td>${esc(x.time)}</td><td>${esc(x.duration)} min</td><td><span class="status">${esc(x.status)}</span></td></tr>`).join('')+'</tbody></table>';
+  if(!b.bookings.length) document.getElementById('bookingsTable').innerHTML='No bookings yet.'; else {
+   document.getElementById('bookingsTable').innerHTML='<table><thead><tr><th>ID</th><th>User</th><th>Phone</th><th>Location</th><th>Slot</th><th>Vehicle</th><th>Date</th><th>Time</th><th>Duration</th><th>Status</th><th>Late fine</th><th>Checkout</th></tr></thead><tbody>'+b.bookings.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.place_name||'Legacy booking')}</td><td>${esc(x.slot)}</td><td>${esc(x.vehicle)}</td><td>${esc(x.date)}</td><td>${esc(x.time)}</td><td>${esc(x.duration)} min</td><td><span class="status">${esc(x.status)}</span></td><td>₹${esc(x.status==='Active'?x.estimated_fine_amount:x.fine_amount)}${x.status==='Active'?' (estimate)':''}</td><td>${x.status==='Active'&&Date.parse(x.start_time)<=Date.now()?`<button type="button" data-checkout-id="${esc(x.id)}">Mark returned</button>`:x.status==='Active'?'Not started':'—'}</td></tr>`).join('')+'</tbody></table>';
+   document.querySelectorAll('[data-checkout-id]').forEach(button=>button.addEventListener('click',()=>checkoutBooking(button.dataset.checkoutId)));
+  }
   if(!u.users.length) document.getElementById('usersTable').innerHTML='No registered users yet.'; else document.getElementById('usersTable').innerHTML='<table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Address</th><th>Vehicle</th><th>Type</th><th>Bookings</th><th>Registered</th></tr></thead><tbody>'+u.users.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.address)}</td><td>${esc(x.vehicle)}</td><td>${esc(x.vehicle_type)}</td><td>${esc(x.booking_count)}</td><td>${esc(x.created_at)}</td></tr>`).join('')+'</tbody></table>';
   document.getElementById('notice').textContent='Dashboard updated successfully.';
  }catch(e){document.getElementById('notice').textContent=e.message;document.getElementById('notice').className='error';if(e.message.toLowerCase().includes('admin login'))location.href='admin-login.html';}
 }
 function downloadReport(type){const file=type==='users'?'users.csv':'bookings.csv';window.location.href='/api/admin/export/'+file;}
+async function checkoutBooking(id){
+ if(!confirm('Mark this vehicle as returned? The fine is ₹50 per started late hour.'))return;
+ try{
+  const result=await apiRequest('/api/admin/bookings/'+encodeURIComponent(id)+'/checkout',{method:'POST'});
+  await loadAll();
+  document.getElementById('notice').textContent='Checkout saved. Late fine: ₹'+result.booking.fine_amount+'.';
+  document.getElementById('notice').className='muted';
+ }catch(e){document.getElementById('notice').textContent=e.message;document.getElementById('notice').className='error';}
+}
 async function logout(){try{await apiRequest('/api/admin/logout',{method:'POST'});location.href='admin-login.html';}catch(e){document.getElementById('notice').textContent=e.message;document.getElementById('notice').className='error';}}
 loadAll();setInterval(loadAll,30000);
 </script><script src="https://unpkg.com/lucide@latest"></script>

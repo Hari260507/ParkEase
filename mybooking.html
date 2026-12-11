@@ -99,7 +99,7 @@ async function showBookings(){
  items.forEach(b=>{
  const card=document.createElement("div");card.className="booking-card";
  const h=document.createElement("h2");h.textContent="Slot "+b.slot;card.appendChild(h);
- [["Place type",b.place_type||"Not available"],["Place name",b.place_name||"Not available"],["Location",b.place_address||"Not available"],["Status",b.status],["Vehicle",b.vehicle],["Date",b.date],["Start time",b.time],["Duration",Math.floor(b.duration/60)+"h "+(b.duration%60)+"m"],["End time",new Date(b.end_time).toLocaleString()]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+v;card.appendChild(p);});
+ [["Place type",b.place_type||"Not available"],["Place name",b.place_name||"Not available"],["Location",b.place_address||"Not available"],["Status",b.status],["Vehicle",b.vehicle],["Date",b.date],["Start time",b.time],["Duration",Math.floor(b.duration/60)+"h "+(b.duration%60)+"m"],["End time",new Date(b.end_time).toLocaleString()],["Checkout time",b.checkout_time?new Date(b.checkout_time).toLocaleString():"Not checked out"],[b.status==="Active"?"Late fine (estimate)":"Late fine","₹"+(b.status==="Active"?b.estimated_fine_amount:b.fine_amount)]].forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k+": "+v;card.appendChild(p);});
  if(b.status==="Active"){const btn=document.createElement("button");btn.className="cancel-btn";btn.textContent="Cancel Booking";btn.onclick=()=>cancelBooking(b.id);card.appendChild(btn);}
  list.appendChild(card);
  });
